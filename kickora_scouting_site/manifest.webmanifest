@@ -1,0 +1,17 @@
+{
+  "name": "KICKORA SCOUTING",
+  "short_name": "KICKORA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1730",
+  "theme_color": "#0b1730",
+  "description": "Discover talent. Connect opportunity.",
+  "icons": [
+    {
+      "src": "assets/kickora-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

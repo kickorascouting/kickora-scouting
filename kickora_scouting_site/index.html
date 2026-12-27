@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1730">
+  <meta name="description" content="KICKORA SCOUTING connects emerging football talent with scouts, academies and clubs around the world.">
+  <title>KICKORA SCOUTING — Discover Talent. Connect Opportunity.</title>
+  <link rel="icon" type="image/png" href="assets/kickora-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline"><span>GLOBAL FOOTBALL TALENT NETWORK</span><span>AFRICA → THE WORLD</span></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="KICKORA SCOUTING home">
+      <img src="assets/kickora-logo.png" alt="KICKORA SCOUTING official logo">
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav">
+      <a href="#home" class="nav-link active">Home</a>
+      <a href="#discover" class="nav-link">Discover players</a>
+      <a href="#academies" class="nav-link">Academies</a>
+      <a href="#about" class="nav-link">About</a>
+      <button class="btn btn-outline nav-register" data-open="register">Join KICKORA</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-glow"></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> THE NEXT GENERATION STARTS HERE</p>
+        <h1>Talent has<br><em>no borders.</em></h1>
+        <p class="hero-lead">Discover emerging football talent. Connect ambitious players with trusted scouts, academies and clubs around the world.</p>
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="#discover">Discover talent <span>↗</span></a>
+          <button class="btn btn-ghost" data-open="register">Create a profile</button>
+        </div>
+        <div class="hero-proof"><span class="proof-mark">K</span><span>Built to give every promising player<br>the opportunity to be seen.</span></div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="hero-ball">⚽</div>
+        <div class="hero-stamp"><b>GLOBAL</b><span>SCOUTING<br>NETWORK</span><i>✦</i></div>
+        <div class="hero-card">
+          <span class="card-kicker">THE KICKORA MISSION</span>
+          <strong>From local pitches<br>to global opportunities.</strong>
+          <span class="lime-line"></span>
+          <small>AFRICA • EUROPE • WORLDWIDE</small>
+        </div>
+      </div>
+      <div class="hero-bottom"><span>01 / DISCOVER</span><span>SCROLL TO EXPLORE ↓</span><span>EST. FOR THE FUTURE</span></div>
+    </section>
+
+    <section class="stats-strip">
+      <div><strong>15–21</strong><span>PLAYER AGE RANGE</span></div>
+      <div><strong>01 <i>→</i> ∞</strong><span>LOCAL ROOTS. GLOBAL VISION.</span></div>
+      <div><strong>360°</strong><span>PLAYER SHOWCASE</span></div>
+      <div><strong>ONE</strong><span>SHARED LOVE OF FOOTBALL</span></div>
+    </section>
+
+    <section class="section discover-section" id="discover">
+      <div class="section-head">
+        <div><p class="eyebrow">01 — THE TALENT BOARD</p><h2>Discover the<br><em>next game-changer.</em></h2></div>
+        <p class="section-intro">Explore sample player profiles and see how KICKORA will make emerging talent easier to discover.</p>
+      </div>
+      <div class="search-panel">
+        <div class="search-title"><span class="search-icon">⌕</span><div><b>Find your next prospect</b><small>Search the KICKORA talent network</small></div></div>
+        <label class="search-field"><span>PLAYER OR KEYWORD</span><input id="playerSearch" type="search" placeholder="Search name, position or skill…"></label>
+        <label class="search-field"><span>POSITION</span><select id="positionFilter"><option value="">All positions</option><option>Forward</option><option>Midfielder</option><option>Defender</option><option>Goalkeeper</option></select></label>
+        <label class="search-field"><span>COUNTRY</span><select id="countryFilter"><option value="">All countries</option><option>Cameroon</option><option>DR Congo</option><option>Gabon</option></select></label>
+        <button class="btn btn-lime search-button" id="searchButton">Search talent ↗</button>
+      </div>
+      <div class="results-bar"><span><b id="resultCount">3</b> DEMO PROFILES</span><span class="demo-note">SAMPLE DATA — NOT REAL PLAYER PROFILES</span></div>
+      <div class="player-grid" id="playerGrid">
+        <article class="player-card" data-name="Jordan Mbeki" data-position="Forward" data-country="Cameroon">
+          <div class="player-photo photo-one"><span class="jersey">09</span><span class="demo-tag">DEMO</span><span class="player-initials">JM</span></div>
+          <div class="player-info"><div class="player-meta"><span>CAMEROON</span><span>FORWARD</span></div><h3>Jordan Mbeki</h3><p>Explosive movement · Finishing</p><div class="player-bottom"><span>AGE <b>18</b></span><button class="text-link profile-button" data-player="Jordan Mbeki">View profile ↗</button></div></div>
+        </article>
+        <article class="player-card" data-name="Chris Ilunga" data-position="Midfielder" data-country="DR Congo">
+          <div class="player-photo photo-two"><span class="jersey">08</span><span class="demo-tag">DEMO</span><span class="player-initials">CI</span></div>
+          <div class="player-info"><div class="player-meta"><span>DR CONGO</span><span>MIDFIELDER</span></div><h3>Chris Ilunga</h3><p>Vision · Ball control</p><div class="player-bottom"><span>AGE <b>19</b></span><button class="text-link profile-button" data-player="Chris Ilunga">View profile ↗</button></div></div>
+        </article>
+        <article class="player-card" data-name="Evan Ndong" data-position="Defender" data-country="Gabon">
+          <div class="player-photo photo-three"><span class="jersey">04</span><span class="demo-tag">DEMO</span><span class="player-initials">EN</span></div>
+          <div class="player-info"><div class="player-meta"><span>GABON</span><span>DEFENDER</span></div><h3>Evan Ndong</h3><p>Anticipation · Strength</p><div class="player-bottom"><span>AGE <b>20</b></span><button class="text-link profile-button" data-player="Evan Ndong">View profile ↗</button></div></div>
+        </article>
+      </div>
+      <p class="empty-state" id="emptyState" hidden>No sample profiles match those filters. Try another search.</p>
+      <div class="center-action"><button class="btn btn-outline" data-open="register">I’m a player — get discovered <span>↗</span></button></div>
+    </section>
+
+    <section class="feature-band" id="academies">
+      <div class="feature-visual"><div class="feature-ring"></div><div class="feature-monogram">K<span>+</span></div><div class="feature-caption">CONNECTING<br>THE FOOTBALL WORLD</div></div>
+      <div class="feature-copy"><p class="eyebrow">02 — THE NETWORK</p><h2>One platform.<br><em>More opportunities.</em></h2><p>Whether you are a player building your future, an academy developing potential, or a scout searching for the next talent, KICKORA is designed to bring the football community closer.</p>
+        <div class="feature-list"><div><b>01</b><span><strong>Players</strong><small>Build a sporting profile and showcase your game.</small></span></div><div><b>02</b><span><strong>Scouts & clubs</strong><small>Discover prospects with structured player information.</small></span></div><div><b>03</b><span><strong>Academies</strong><small>Give your programme and players greater visibility.</small></span></div></div>
+        <button class="btn btn-lime" data-open="register">Join the network ↗</button>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="about-top"><p class="eyebrow">03 — WHY KICKORA</p><span class="about-number">K / 001</span></div>
+      <h2>Every talent<br>deserves a <em>stage.</em></h2>
+      <div class="about-bottom"><p>KICKORA SCOUTING is a global football talent discovery platform focused on identifying, showcasing and connecting emerging players with academies, scouts and clubs. Starting with Africa and reaching the world, we believe opportunity should have no borders.</p><div class="values"><span>OPPORTUNITY</span><span>INTEGRITY</span><span>DEVELOPMENT</span><span>GLOBAL CONNECTION</span></div></div>
+    </section>
+
+    <section class="cta-section">
+      <p class="eyebrow">YOUR JOURNEY STARTS HERE</p><h2>Make your talent<br><em>impossible to miss.</em></h2>
+      <button class="btn btn-lime" data-open="register">Become part of KICKORA ↗</button>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand"><img src="assets/kickora-logo.png" alt="KICKORA SCOUTING"><p>DISCOVER TALENT. CONNECT OPPORTUNITY.</p></div>
+    <div class="footer-links"><a href="#discover">Discover</a><a href="#academies">Academies</a><a href="#about">About</a><a href="mailto:hello@kickora.example">Contact</a></div>
+    <div class="footer-bottom"><span>© 2026 KICKORA SCOUTING — CONCEPT PREVIEW</span><span>BUILT FOR THE NEXT GENERATION.</span></div>
+    <p class="safety-note">This preview uses fictional sample profiles. Player registration, video uploads, messaging and scouting accounts are not active yet. Any real launch will require privacy, safeguarding, consent and moderation systems, especially for users under 18.</p>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <p class="eyebrow">KICKORA SCOUTING NETWORK</p><h2 id="modalTitle">Join the <em>movement.</em></h2>
+      <p class="modal-intro">This is a preview of the future registration flow. No information is sent or stored.</p>
+      <form id="previewForm">
+        <label>Your name<input required placeholder="Enter your name"></label>
+        <label>I want to join as<select required><option value="">Choose account type</option><option>Player</option><option>Scout / Club</option><option>Academy</option></select></label>
+        <label>Email address<input type="email" required placeholder="you@example.com"></label>
+        <label class="consent"><input type="checkbox" required> I understand this is a non-functional preview and my details will not be submitted.</label>
+        <button class="btn btn-lime full-width" type="submit">Preview registration ↗</button>
+      </form>
+      <p class="form-feedback" id="formFeedback" role="status"></p>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

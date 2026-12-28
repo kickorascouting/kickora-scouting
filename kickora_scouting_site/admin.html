@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>KICKORA SCOUTING | Admin</title>
+  <link rel="icon" href="assets/kickora-icon.png">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b1730;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .admin-box {
+      width: 100%;
+      max-width: 440px;
+      background: #14233e;
+      border: 1px solid #34445e;
+      border-radius: 16px;
+      padding: 35px;
+      box-shadow: 0 20px 60px #0005;
+    }
+
+    .logo {
+      display: block;
+      width: 180px;
+      max-width: 100%;
+      margin: 0 auto 25px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 25px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #a4e52d;
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      background: #0b1730;
+      border: 1px solid #46546b;
+      border-radius: 6px;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 24px;
+      background: #a4e52d;
+      color: #0b1730;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #message {
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 25px;
+      color: #a4e52d;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="admin-box">
+
+    <img class="logo"
+         src="assets/kickora-logo.png"
+         alt="KICKORA SCOUTING">
+
+    <h1>Administrator Portal</h1>
+    <p class="subtitle">RESTRICTED ACCESS</p>
+
+    <form id="loginForm" hidden>
+
+      <label for="email">Email address</label>
+      <input id="email"
+             type="email"
+             autocomplete="username"
+             required>
+
+      <label for="password">Password</label>
+      <input id="password"
+             type="password"
+             autocomplete="current-password"
+             required>
+
+      <button id="loginButton" type="submit">
+        SECURE LOGIN
+      </button>
+
+    </form>
+
+    <section id="dashboard" hidden>
+      <h2 id="welcome"></h2>
+      <p>Administrator access verified.</p>
+      <p>KICKORA SCOUTING V2.0</p>
+      <button id="logoutButton">LOG OUT</button>
+    </section>
+
+    <p id="message" role="status">Checking session...</p>
+
+    <a class="back" href="./index.html">
+      Back to KICKORA SCOUTING
+    </a>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const dashboard = document.getElementById('dashboard');
+    const message = document.getElementById('message');
+    const loginButton = document.getElementById('loginButton');
+
+    function showMessage(text, success = false) {
+      message.textContent = text;
+      message.style.color = success ? '#a4e52d' : '#ff8585';
+    }
+
+    async function verifyAdmin(user) {
+      const { data, error } = await kickoraSupabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', user.id)
+        .single();
+
+      if (error || !data || data.role !== 'admin') {
+        await kickoraSupabase.auth.signOut();
+        dashboard.hidden = true;
+        form.hidden = false;
+        showMessage('Administrator access denied.');
+        return;
+      }
+
+      form.hidden = true;
+      dashboard.hidden = false;
+
+      document.getElementById('welcome').textContent =
+        'Welcome, ' + (data.full_name || 'Administrator');
+
+      showMessage('Login successful.', true);
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      loginButton.disabled = true;
+      showMessage('Signing in...', true);
+
+      try {
+        const { data, error } =
+          await kickoraSupabase.auth.signInWithPassword({
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value
+          });
+
+        document.getElementById('password').value = '';
+
+        if (error || !data.user) {
+          showMessage('Login failed. Check your credentials.');
+          return;
+        }
+
+        await verifyAdmin(data.user);
+
+      } catch (error) {
+        showMessage('Connection error. Please try again.');
+      } finally {
+        loginButton.disabled = false;
+      }
+    });
+
+    document.getElementById('logoutButton')
+      .addEventListener('click', async () => {
+        try {
+          const { error } = await kickoraSupabase.auth.signOut();
+          if (error) throw error;
+
+          dashboard.hidden = true;
+          form.hidden = false;
+          form.reset();
+          showMessage('Successfully logged out.', true);
+        } catch (error) {
+          showMessage('Logout failed. Please try again.');
+        }
+      });
+
+    async function initialize() {
+      try {
+        const { data, error } =
+          await kickoraSupabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+          await verifyAdmin(data.session.user);
+        } else {
+          form.hidden = false;
+          message.textContent = '';
+        }
+      } catch (error) {
+        showMessage('Unable to connect to Supabase.');
+      }
+    }
+
+    initialize();
+  </script>
+
+</body>
+</html>

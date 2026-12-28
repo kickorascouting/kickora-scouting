@@ -1,261 +1,417 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>KICKORA SCOUTING | Admin</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1730">
+  <title>KICKORA SCOUTING | Admin Control Center</title>
   <link rel="icon" href="assets/kickora-icon.png">
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0b1730;
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-
-    .admin-box {
-      width: 100%;
-      max-width: 440px;
-      background: #14233e;
-      border: 1px solid #34445e;
-      border-radius: 16px;
-      padding: 35px;
-      box-shadow: 0 20px 60px #0005;
-    }
-
-    .logo {
-      display: block;
-      width: 180px;
-      max-width: 100%;
-      margin: 0 auto 25px;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 25px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #a4e52d;
-      font-size: 12px;
-      letter-spacing: 2px;
-      margin-bottom: 30px;
-    }
-
-    label {
-      display: block;
-      margin-top: 18px;
-      font-size: 14px;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      margin-top: 8px;
-      background: #0b1730;
-      border: 1px solid #46546b;
-      border-radius: 6px;
-      color: white;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 24px;
-      background: #a4e52d;
-      color: #0b1730;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    #message {
-      font-size: 14px;
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .back {
-      display: block;
-      text-align: center;
-      margin-top: 25px;
-      color: #a4e52d;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
+    :root{color-scheme:dark;--navy:#0b1730;--panel:#14233e;--line:#34445e;--lime:#a3e635;--text:#f7f9fc;--muted:#a9b5c8;--danger:#ff9a9a}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--navy);color:var(--text);font:15px/1.5 Arial,sans-serif}
+    [hidden]{display:none!important}
+    a{color:var(--lime);text-decoration:none}
+    button,input,select{font:inherit}
+    button{border:1px solid transparent;border-radius:7px;padding:10px 15px;cursor:pointer;font-weight:700;color:var(--navy);background:var(--lime)}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .secondary{background:transparent;color:var(--text);border-color:#52617a}
+    .quiet{color:var(--muted);font-size:13px}
+    .error{color:var(--danger)!important}
+    .success{color:var(--lime)!important}
+    .logo{width:180px;max-width:100%;height:auto;object-fit:contain}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+    .login-box{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 20px 60px #0005}
+    .login-box .logo{display:block;margin:0 auto 24px}
+    .login-box h1{font-size:25px;text-align:center;margin:0}
+    .login-box .intro{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 24px}
+    .login-box label{display:block;margin:18px 0 7px;font-size:14px}
+    input,select{min-width:0;background:#0b1730;border:1px solid #46546b;border-radius:6px;color:var(--text);padding:11px 12px}
+    .login-box input,.login-box button{width:100%}
+    .login-box button{margin-top:24px}
+    #loginMessage{min-height:22px;text-align:center;font-size:14px}
+    .back{display:block;text-align:center;font-size:13px;margin-top:22px}
+    .admin-shell{max-width:1540px;margin:auto;padding:0 28px 42px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding:14px 0}
+    .topbar .logo{width:136px;max-height:68px}
+    .top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .top-actions a{font-size:13px}
+    .workspace{display:grid;grid-template-columns:208px minmax(0,1fr);gap:26px;margin-top:26px}
+    .sidebar{align-self:start;position:sticky;top:20px;display:grid;gap:5px}
+    .sidebar .quiet{padding:0 10px 7px;font-size:12px}
+    .nav-button{display:flex;text-align:left;width:100%;align-items:center;gap:11px;color:var(--muted);background:transparent;padding:12px 13px;border:1px solid transparent}
+    .nav-button:hover{background:#152541;color:var(--text)}
+    .nav-button[aria-current="page"]{color:var(--lime);border-color:#3e5629;background:#17283b;box-shadow:inset 3px 0 var(--lime)}
+    .main{min-width:0}
+    .page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    h1,h2,h3,p{overflow-wrap:anywhere}
+    .page-heading h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:0 0 6px}
+    .page-heading p{margin:0}
+    .notice{background:#1b2b42;border:1px solid #40516a;border-left:3px solid var(--lime);padding:12px 15px;border-radius:5px;color:var(--muted);font-size:13px;margin-bottom:20px}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:24px}
+    .metric{text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:119px;color:var(--text);background:var(--panel);border:1px solid var(--line);padding:17px}
+    .metric:hover{border-color:var(--lime)}
+    .metric span:first-child{color:var(--muted);font-size:13px}
+    .metric strong{font-size:32px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+    .metric small{font-size:12px;color:var(--muted);font-weight:400}
+    .section-label{font-size:20px;margin:0 0 12px}
+    .panel{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:18px;min-width:0}
+    .panel h2{margin:0;font-size:20px}
+    .panel .quiet{margin:6px 0 14px}
+    .tools{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0}
+    .tools label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+    .tools input{width:min(290px,100%);max-width:100%}
+    .table-scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:6px}
+    table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;text-align:left}
+    th,td{padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:middle}
+    tr:last-child td{border-bottom:0}
+    th{background:#0f1d34;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+    td{max-width:310px;white-space:normal;overflow-wrap:anywhere}
+    td .small-action{padding:7px 10px;font-size:12px;white-space:nowrap}
+    .status{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:4px;color:#c9ecad;background:#26412b;white-space:nowrap}
+    .status.pending{color:#f7d58d;background:#463a28}
+    .empty{text-align:center;padding:40px 10px;color:var(--muted)}
+    .pagination{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+    .pagination .quiet{margin:0 auto 0 0}
+    #dashboardMessage{min-height:22px;margin:0 0 12px;font-size:13px}
+    .pending-line{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+    .pending-line:last-child{border-bottom:0}
+    .pending-line strong{color:var(--lime);font-size:19px}
+    .pending-line button{padding:7px 12px;font-size:12px}
+    .footer-note{margin-top:22px;color:var(--muted);font-size:12px}
+    @media(max-width:900px){.workspace{grid-template-columns:1fr;gap:16px}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .quiet{display:none}.nav-button{width:auto;padding:9px 11px;font-size:13px;border-color:var(--line)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.admin-shell{padding:0 14px 24px}.topbar{gap:8px}.topbar .logo{width:108px}.top-actions{justify-content:end;gap:7px}.top-actions a{display:none}.top-actions button{padding:8px;font-size:12px}.workspace{margin-top:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;min-height:104px}.metric strong{font-size:28px}.panel{padding:12px}.login-box{padding:24px}.tools label{width:100%}.tools input{width:100%}.pagination{justify-content:start}th,td{padding:11px}}
   </style>
 </head>
-
 <body>
-
-  <main class="admin-box">
-
-    <img class="logo"
-         src="assets/kickora-logo.png"
-         alt="KICKORA SCOUTING">
-
-    <h1>Administrator Portal</h1>
-    <p class="subtitle">RESTRICTED ACCESS</p>
-
-    <form id="loginForm" hidden>
-
-      <label for="email">Email address</label>
-      <input id="email"
-             type="email"
-             autocomplete="username"
-             required>
-
-      <label for="password">Password</label>
-      <input id="password"
-             type="password"
-             autocomplete="current-password"
-             required>
-
-      <button id="loginButton" type="submit">
-        SECURE LOGIN
-      </button>
-
-    </form>
-
-    <section id="dashboard" hidden>
-      <h2 id="welcome"></h2>
-      <p>Administrator access verified.</p>
-      <p>KICKORA SCOUTING V2.0</p>
-      <button id="logoutButton">LOG OUT</button>
-    </section>
-
-    <p id="message" role="status">Checking session...</p>
-
-    <a class="back" href="./index.html">
-      Back to KICKORA SCOUTING
-    </a>
-
-  </main>
-
+  <section class="login-wrap" id="loginWrap">
+    <main class="login-box">
+      <img class="logo" src="assets/kickora-logo.png" alt="KICKORA SCOUTING">
+      <h1>Administrator Portal</h1>
+      <p class="intro">Restricted access</p>
+      <form id="loginForm" hidden>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit">SECURE LOGIN</button>
+      </form>
+      <p id="loginMessage" role="status">Checking session…</p>
+      <a class="back" href="./index.html">Back to KICKORA SCOUTING</a>
+    </main>
+  </section>
+  <div class="admin-shell" id="dashboard" hidden>
+    <header class="topbar">
+      <a href="./index.html" aria-label="KICKORA SCOUTING homepage"><img class="logo" src="assets/kickora-logo.png" alt="KICKORA SCOUTING"></a>
+      <div class="top-actions">
+        <a href="./index.html">View website ↗</a>
+        <button id="logoutButton" class="secondary" type="button">Log out</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <nav class="sidebar" id="adminNav" aria-label="Administration">
+        <span class="quiet">ADMIN CONTROL CENTER</span>
+        <button class="nav-button" data-view="overview" aria-current="page">Overview</button>
+        <button class="nav-button" data-view="profiles">User profiles</button>
+        <button class="nav-button" data-view="players">Players</button>
+        <button class="nav-button" data-view="academies">Academies</button>
+        <button class="nav-button" data-view="scouts">Scouts</button>
+        <button class="nav-button" data-view="player_videos">Player videos</button>
+        <button class="nav-button" data-view="guardian_consents">Guardian consents</button>
+      </nav>
+      <main class="main">
+        <div class="page-heading">
+          <div>
+            <h1 id="welcome">Welcome</h1>
+            <p class="quiet">Administrator dashboard</p>
+          </div>
+          <button type="button" class="secondary" id="refreshButton">Refresh data</button>
+        </div>
+        <div class="notice">Internal pilot only. Public registration is not ready. Use fictional test records; do not collect or publish real data about minors.</div>
+        <p id="dashboardMessage" role="status"></p>
+        <section id="overview">
+          <h2 class="section-label">Platform overview</h2>
+          <div class="stats">
+            <button type="button" class="metric" data-view="profiles"><span>User profiles</span><strong id="count-profiles">—</strong><small>Application profiles, not login accounts</small></button>
+            <button type="button" class="metric" data-view="players"><span>Players</span><strong id="count-players">—</strong><small>Football profiles</small></button>
+            <button type="button" class="metric" data-view="academies"><span>Academies</span><strong id="count-academies">—</strong><small>Football organizations</small></button>
+            <button type="button" class="metric" data-view="scouts"><span>Scouts</span><strong id="count-scouts">—</strong><small>Scouting profiles</small></button>
+            <button type="button" class="metric" data-view="player_videos"><span>Player videos</span><strong id="count-player_videos">—</strong><small>Video metadata</small></button>
+            <button type="button" class="metric" data-view="guardian_consents"><span>Guardian consents</span><strong id="count-guardian_consents">—</strong><small>Consent records</small></button>
+          </div>
+          <section class="panel">
+            <h2>Review queue</h2>
+            <p class="quiet">Records not yet approved or verified.</p>
+            <div class="pending-line"><span>Player profiles</span><strong id="pending-players">—</strong><button type="button" class="secondary" data-view="players" data-pending="true">Review</button></div>
+            <div class="pending-line"><span>Academies</span><strong id="pending-academies">—</strong><button type="button" class="secondary" data-view="academies" data-pending="true">Review</button></div>
+            <div class="pending-line"><span>Scouts</span><strong id="pending-scouts">—</strong><button type="button" class="secondary" data-view="scouts" data-pending="true">Review</button></div>
+            <div class="pending-line"><span>Videos</span><strong id="pending-player_videos">—</strong><button type="button" class="secondary" data-view="player_videos" data-pending="true">Review</button></div>
+            <div class="pending-line"><span>Guardian consents</span><strong id="pending-guardian_consents">—</strong><button type="button" class="secondary" data-view="guardian_consents" data-pending="true">Review</button></div>
+          </section>
+        </section>
+        <section class="panel" id="records" hidden aria-labelledby="recordsTitle">
+          <h2 id="recordsTitle"></h2>
+          <p class="quiet" id="recordsNote"></p>
+          <div class="tools">
+            <label id="filterWrap" hidden>Review status
+              <select id="statusFilter"><option value="all">All records</option><option value="pending">Awaiting review</option><option value="approved">Approved / verified</option></select>
+            </label>
+            <label>Find on this page
+              <input id="recordSearch" type="search" placeholder="Search visible records">
+            </label>
+          </div>
+          <div class="table-scroll" id="tableScroll">
+            <table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
+          </div>
+          <p class="empty" id="emptyState" hidden></p>
+          <div class="pagination">
+            <span class="quiet" id="pageInfo"></span>
+            <button class="secondary" id="previousPage" type="button">Previous</button>
+            <button class="secondary" id="nextPage" type="button">Next</button>
+          </div>
+        </section>
+        <p class="footer-note">KICKORA SCOUTING · Admin Control Center V2.0</p>
+      </main>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-
   <script>
-    const form = document.getElementById('loginForm');
-    const dashboard = document.getElementById('dashboard');
-    const message = document.getElementById('message');
-    const loginButton = document.getElementById('loginButton');
-
-    function showMessage(text, success = false) {
-      message.textContent = text;
-      message.style.color = success ? '#a4e52d' : '#ff8585';
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const PAGE_SIZE = 15;
+    const dateText = value => {
+      if (!value) return '—';
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-GB');
+    };
+    function ageGroup(value) {
+      // The exact birth date is not rendered in the list.
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return 'Unknown';
+      const [y,m,d] = value.split('-').map(Number);
+      const now = new Date();
+      let age = now.getFullYear()-y;
+      if (now.getMonth()+1 < m || (now.getMonth()+1 === m && now.getDate() < d)) age--;
+      if (age < 0 || age > 120) return 'Unknown';
+      return age < 18 ? 'Under 18' : '18+';
     }
-
-    async function verifyAdmin(user) {
-      const { data, error } = await kickoraSupabase
-        .from('profiles')
-        .select('full_name, role')
-        .eq('id', user.id)
-        .single();
-
-      if (error || !data || data.role !== 'admin') {
-        await kickoraSupabase.auth.signOut();
-        dashboard.hidden = true;
-        form.hidden = false;
-        showMessage('Administrator access denied.');
+    const configs = {
+      profiles: {title:'User profiles', fields:'id,full_name,role,country,created_at', columns:[['Name','full_name'],['Role','role'],['Country','country'],['Created',r=>dateText(r.created_at)]], note:'Application profiles only. User roles and authentication accounts cannot be changed here.'},
+      players: {title:'Players',fields:'id,full_name,date_of_birth,nationality,position,current_club,approved,created_at',columns:[['Player','full_name'],['Age group',r=>ageGroup(r.date_of_birth)],['Nationality','nationality'],['Position','position'],['Club','current_club']],flag:'approved',target:'player',note:'Internal review only. Approval is limited to adult test profiles; minor or unknown-age profiles cannot be approved here.'},
+      academies: {title:'Academies',fields:'id,name,country,city,verified,created_at',columns:[['Academy','name'],['Country','country'],['City','city'],['Created',r=>dateText(r.created_at)]],flag:'verified',target:'academy',note:'Mark fictional test academy records as verified or undo a verification.'},
+      scouts: {title:'Scouts',fields:'id,organization,country,verified,created_at',columns:[['Organization','organization'],['Country','country'],['Created',r=>dateText(r.created_at)]],flag:'verified',target:'scout',note:'Mark fictional test scout records as verified or undo a verification. Clubs do not yet have a separate management table.'},
+      player_videos: {title:'Player videos',fields:'id,player_id,title,approved,created_at',columns:[['Title','title'],['Player reference','player_id'],['Created',r=>dateText(r.created_at)]],flag:'approved',target:'video',note:'Video metadata only. New approvals and video playback are disabled until storage, review and safeguarding are implemented.'},
+      guardian_consents: {title:'Guardian consents',fields:'id,player_id,consent_given,consent_date,consent_version,verified',columns:[['Player reference','player_id'],['Consent recorded',r=>r.consent_given?'Yes':'No'],['Recorded date',r=>dateText(r.consent_date)],['Version','consent_version']],flag:'verified',target:'consent',note:'Limited consent metadata only. Guardian contact information is not retrieved. New verifications are disabled until a documented guardian verification process is implemented.'}
+    };
+    const tables=Object.keys(configs);
+    const state={adminId:null,view:'overview',page:0,filter:'all',rows:[],total:0,serial:0,authEpoch:0,busy:false,mutating:false,loggingOut:false};
+    function loginMessage(text,kind=''){$('loginMessage').textContent=text;$('loginMessage').className=kind;}
+    function dashboardMessage(text,kind=''){$('dashboardMessage').textContent=text;$('dashboardMessage').className=kind;}
+    function resetDashboard(){
+      state.adminId=null;state.serial++;state.authEpoch++;state.rows=[];state.total=0;state.page=0;state.view='overview';state.filter='all';state.busy=false;state.mutating=false;
+      $('dashboard').hidden=true;$('loginWrap').hidden=false;$('loginForm').hidden=false;
+      $('welcome').textContent='Welcome';$('tableBody').replaceChildren();$('tableHead').replaceChildren();$('records').hidden=true;$('overview').hidden=false;$('recordSearch').value='';$('emptyState').hidden=true;$('pageInfo').textContent='';
+      $('loginForm').reset();$('loginButton').disabled=false;$('refreshButton').disabled=false;dashboardMessage('');
+      tables.forEach(t=>{ $('count-'+t).textContent='—'; const p=$('pending-'+t);if(p)p.textContent='—'; });
+      document.querySelectorAll('#adminNav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view==='overview'?'page':'false'));
+    }
+    async function readAdmin() {
+      const {data:auth,error:authError}=await kickoraSupabase.auth.getUser();
+      if(authError || !auth?.user) return null;
+      const {data,error}=await kickoraSupabase.from('profiles').select('full_name,role').eq('id',auth.user.id).maybeSingle();
+      if(error) throw error;
+      return data?.role==='admin'?{id:auth.user.id,name:data.full_name||'Administrator'}:null;
+    }
+    async function verifyAndOpen(){
+      const epoch=++state.authEpoch;
+      const admin=await readAdmin();
+      if(epoch!==state.authEpoch) return;
+      if(!admin){
+        resetDashboard();
+        try{await kickoraSupabase.auth.signOut({scope:'local'});}catch{}
+        loginMessage('Administrator access denied.','error');
         return;
       }
-
-      form.hidden = true;
-      dashboard.hidden = false;
-
-      document.getElementById('welcome').textContent =
-        'Welcome, ' + (data.full_name || 'Administrator');
-
-      showMessage('Login successful.', true);
+      state.adminId=admin.id;
+      $('welcome').textContent='Welcome, '+admin.name;
+      $('loginWrap').hidden=true;$('dashboard').hidden=false;
+      setView('overview');
     }
-
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      loginButton.disabled = true;
-      showMessage('Signing in...', true);
-
-      try {
-        const { data, error } =
-          await kickoraSupabase.auth.signInWithPassword({
-            email: document.getElementById('email').value.trim(),
-            password: document.getElementById('password').value
-          });
-
-        document.getElementById('password').value = '';
-
-        if (error || !data.user) {
-          showMessage('Login failed. Check your credentials.');
-          return;
-        }
-
-        await verifyAdmin(data.user);
-
-      } catch (error) {
-        showMessage('Connection error. Please try again.');
-      } finally {
-        loginButton.disabled = false;
+    async function ensureAdmin(){
+      const id=state.adminId,epoch=state.authEpoch;
+      if(!id || state.loggingOut) return false;
+      const admin=await readAdmin();
+      if(epoch!==state.authEpoch || id!==state.adminId || state.loggingOut) return false;
+      if(!admin || admin.id!==id){
+        resetDashboard();loginMessage('Administrator access denied.','error');
+        try{await kickoraSupabase.auth.signOut({scope:'local'});}catch{}
+        return false;
       }
+      return true;
+    }
+    $('loginForm').addEventListener('submit',async event=>{
+      event.preventDefault();$('loginButton').disabled=true;loginMessage('Signing in…');
+      try{
+        const {data,error}=await kickoraSupabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+        $('password').value='';
+        if(error||!data?.user){loginMessage('Login failed. Check your credentials.','error');return;}
+        await verifyAndOpen();
+      }catch{loginMessage('Unable to verify your account. Please try again.','error');}
+      finally{$('password').value='';$('loginButton').disabled=false;}
     });
-
-    document.getElementById('logoutButton')
-      .addEventListener('click', async () => {
-        try {
-          const { error } = await kickoraSupabase.auth.signOut();
-          if (error) throw error;
-
-          dashboard.hidden = true;
-          form.hidden = false;
-          form.reset();
-          showMessage('Successfully logged out.', true);
-        } catch (error) {
-          showMessage('Logout failed. Please try again.');
-        }
+    $('logoutButton').addEventListener('click',async ()=>{
+      if(state.loggingOut) return;
+      state.loggingOut=true;resetDashboard();$('loginButton').disabled=true;
+      try{
+        const {error}=await kickoraSupabase.auth.signOut({scope:'local'});
+        if(error) throw error;
+        loginMessage('Successfully logged out.','success');
+      }catch{loginMessage('Logout could not be confirmed. Close this browser window or try again.','error');}
+      finally{state.loggingOut=false;$('loginButton').disabled=false;}
+    });
+    function setView(view,pending=false){
+      if(!state.adminId || state.loggingOut || state.mutating || (view!=='overview'&&!configs[view])) return;
+      state.view=view;state.page=0;state.filter=pending?'pending':'all';state.rows=[];state.total=0;$('recordSearch').value='';
+      document.querySelectorAll('#adminNav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===view?'page':'false'));
+      $('overview').hidden=view!=='overview';$('records').hidden=view==='overview';
+      if(view!=='overview'){
+        const config=configs[view];$('recordsTitle').textContent=config.title;$('recordsNote').textContent=config.note;$('filterWrap').hidden=!config.flag;$('statusFilter').value=state.filter;
+      }
+      refresh();
+    }
+    document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view,button.dataset.pending==='true')));
+    $('refreshButton').addEventListener('click',refresh);
+    $('statusFilter').addEventListener('change',()=>{state.filter=$('statusFilter').value;state.page=0;$('recordSearch').value='';refresh();});
+    $('recordSearch').addEventListener('input',renderRows);
+    $('previousPage').addEventListener('click',()=>{if(state.page>0&&!state.busy){state.page--;$('recordSearch').value='';refresh();}});
+    $('nextPage').addEventListener('click',()=>{if((state.page+1)*PAGE_SIZE<state.total&&!state.busy){state.page++;$('recordSearch').value='';refresh();}});
+    function setBusy(busy){
+      state.busy=busy;$('refreshButton').disabled=busy||state.mutating;$('statusFilter').disabled=busy||state.mutating;
+      $('previousPage').disabled=busy||state.mutating||state.page===0;
+      $('nextPage').disabled=busy||state.mutating||(state.page+1)*PAGE_SIZE>=state.total;
+    }
+    async function getCount(table,flag){
+      let query=kickoraSupabase.from(table).select('id',{count:'exact',head:true});
+      if(flag)query=query.eq(flag,false);
+      const {count,error}=await query;
+      if(error||typeof count!=='number') return null;
+      return count;
+    }
+    async function loadOverview(serial){
+      const tasks=tables.flatMap(table=>{
+        const flag=configs[table].flag;
+        return [[table,null],...(flag?[[table,flag]]:[])];
       });
-
-    async function initialize() {
-      try {
-        const { data, error } =
-          await kickoraSupabase.auth.getSession();
-
-        if (error) throw error;
-
-        if (data.session) {
-          await verifyAdmin(data.session.user);
-        } else {
-          form.hidden = false;
-          message.textContent = '';
+      tasks.forEach(([table,flag])=>{$((flag?'pending-':'count-')+table).textContent='—';});
+      const results=await Promise.allSettled(tasks.map(([table,flag])=>getCount(table,flag)));
+      if(serial!==state.serial||!state.adminId) return;
+      let failed=false;
+      tasks.forEach(([table,flag],i)=>{
+        const result=results[i], count=result.status==='fulfilled'?result.value:null;
+        $((flag?'pending-':'count-')+table).textContent=count===null?'—':count.toLocaleString('en-GB');
+        if(count===null)failed=true;
+      });
+      dashboardMessage(failed?'Some counts could not be loaded. Try Refresh data.':'Database counts updated.',failed?'error':'success');
+    }
+    async function loadTable(serial){
+      const config=configs[state.view],start=state.page*PAGE_SIZE;
+      state.rows=[];state.total=0;renderRows();
+      $('emptyState').hidden=false;$('emptyState').textContent='Loading records…';
+      let query=kickoraSupabase.from(state.view).select(config.fields,{count:'exact'});
+      if(config.flag&&state.filter!=='all')query=query.eq(config.flag,state.filter==='approved');
+      const {data,error,count}=await query.order('id',{ascending:true}).range(start,start+PAGE_SIZE-1);
+      if(serial!==state.serial||!state.adminId)return;
+      if(error||!Array.isArray(data)||typeof count!=='number'){
+        $('emptyState').textContent='Unable to load records.';dashboardMessage('Record request failed. Try refreshing.','error');return;
+      }
+      state.rows=data;state.total=count;
+      if(state.page>0&&start>=count){state.page=Math.max(0,Math.ceil(count/PAGE_SIZE)-1);return loadTable(serial);}
+      renderRows();dashboardMessage('Database records updated.','success');
+    }
+    async function refresh(){
+      if(!state.adminId||state.loggingOut||state.mutating)return;
+      const serial=++state.serial;setBusy(true);dashboardMessage('Connecting to Supabase…');
+      if(state.view!=='overview'){state.rows=[];state.total=0;renderRows();$('emptyState').hidden=false;$('emptyState').textContent='Loading records…';}
+      else tables.forEach(t=>{$('count-'+t).textContent='—';const p=$('pending-'+t);if(p)p.textContent='—';});
+      try{
+        if(!await ensureAdmin()||serial!==state.serial)return;
+        if(state.view==='overview')await loadOverview(serial);else await loadTable(serial);
+      }catch{
+        if(serial===state.serial&&state.adminId){dashboardMessage('Unable to load data. Check your connection and try again.','error');if(state.view!=='overview'){$('emptyState').hidden=false;$('emptyState').textContent='Unable to load records.';}}
+      }finally{if(serial===state.serial)setBusy(false);}
+    }
+    function cellText(row,key){const v=typeof key==='function'?key(row):row[key];return v===null||v===undefined||v===''?'—':String(v);}
+    function addCell(tr,tag,text){const cell=document.createElement(tag);cell.textContent=text;tr.append(cell);return cell;}
+    function canApprove(config,row){
+      if(config.target==='player')return ageGroup(row.date_of_birth)==='18+';
+      return config.target==='academy'||config.target==='scout';
+    }
+    function renderRows(){
+      if(!state.adminId||state.view==='overview')return;
+      const config=configs[state.view],head=$('tableHead'),body=$('tableBody');
+      const term=$('recordSearch').value.trim().toLowerCase();
+      head.replaceChildren();body.replaceChildren();
+      const header=document.createElement('tr');config.columns.forEach(([title])=>addCell(header,'th',title));
+      if(config.flag){addCell(header,'th','Status');addCell(header,'th','Action');}
+      head.append(header);
+      const rows=state.rows.filter(row=>!term||config.columns.some(([,key])=>cellText(row,key).toLowerCase().includes(term)));
+      for(const row of rows){
+        const tr=document.createElement('tr');
+        config.columns.forEach(([,key])=>addCell(tr,'td',cellText(row,key)));
+        if(config.flag){
+          const positive=row[config.flag]===true;
+          const statusCell=addCell(tr,'td','');const badge=document.createElement('span');badge.className='status'+(positive?'':' pending');badge.textContent=positive?(config.flag==='approved'?'Approved':'Verified'):'Awaiting review';statusCell.append(badge);
+          const action=addCell(tr,'td','');
+          if(positive||canApprove(config,row)){
+            const button=document.createElement('button');button.type='button';button.className='small-action '+(positive?'secondary':'');button.textContent=positive?'Revoke':(config.flag==='approved'?'Approve':'Verify');button.disabled=state.mutating;button.addEventListener('click',()=>moderate(config,row,!positive));action.append(button);
+          }else{action.textContent='Not enabled in pilot';action.className='quiet';}
         }
-      } catch (error) {
-        showMessage('Unable to connect to Supabase.');
+        body.append(tr);
+      }
+      $('tableScroll').hidden=rows.length===0;$('emptyState').hidden=rows.length!==0;
+      $('emptyState').textContent=term?'No matches on this page.':'No records to display.';
+      $('pageInfo').textContent=state.total?('Page '+(state.page+1)+' of '+Math.ceil(state.total/PAGE_SIZE)+' · '+state.total+' records'):'0 records';
+      $('previousPage').disabled=state.busy||state.mutating||state.page===0;
+      $('nextPage').disabled=state.busy||state.mutating||(state.page+1)*PAGE_SIZE>=state.total;
+    }
+    async function moderate(config,row,decision){
+      if(!state.adminId||state.busy||state.mutating||state.loggingOut||configs[state.view]!==config)return;
+      if(decision&&!canApprove(config,row))return;
+      const verb=decision?(config.flag==='approved'?'Approve':'Verify'):'Revoke approval / verification for';
+      if(!window.confirm(verb+' this record? This changes its internal database status. Use fictional test records only.'))return;
+      const epoch=state.authEpoch;
+      state.mutating=true;setBusy(false);renderRows();dashboardMessage('Saving review decision…');
+      let saved=false;
+      try{
+        if(!await ensureAdmin()||epoch!==state.authEpoch)return;
+        const {error}=await kickoraSupabase.rpc('kickora_moderate',{target_type:config.target,target_id:row.id,decision});
+        if(error)throw error;
+        saved=true;
+      }catch{
+        if(epoch===state.authEpoch)dashboardMessage('Decision could not be confirmed. Refresh before retrying.','error');
+      }finally{
+        if(epoch===state.authEpoch&&state.adminId){state.mutating=false;setBusy(false);renderRows();if(saved){await refresh();if(epoch===state.authEpoch&&state.adminId&&!$('dashboardMessage').classList.contains('error'))dashboardMessage('Decision saved.','success');}}
       }
     }
-
+    async function initialize(){
+      try{
+        if(typeof kickoraSupabase==='undefined')throw new Error('SDK unavailable');
+        kickoraSupabase.auth.onAuthStateChange((event)=>{
+          if(event==='SIGNED_OUT'&&!state.loggingOut){resetDashboard();loginMessage('Session ended. Please sign in again.');}
+        });
+        const {data,error}=await kickoraSupabase.auth.getSession();
+        if(error)throw error;
+        if(data?.session)await verifyAndOpen();
+        else{$('loginForm').hidden=false;loginMessage('');}
+      }catch{$('loginForm').hidden=false;loginMessage('Unable to connect to Supabase. Please reload.','error');}
+    }
     initialize();
   </script>
-
 </body>
 </html>
+
+
+

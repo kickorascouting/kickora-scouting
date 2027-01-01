@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1730">
+  <title>KICKORA SCOUTING | Academy Portal</title>
+  <link rel="icon" href="assets/kickora-icon.png">
+  <style>
+    :root{color-scheme:dark;--navy:#0b1730;--panel:#14233e;--line:#34445e;--lime:#a3e635;--text:#f7f9fc;--muted:#a9b5c8;--danger:#ffacac}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;min-height:100vh;background:var(--navy);color:var(--text);font:15px/1.5 Arial,sans-serif}
+    a{color:var(--lime);text-decoration:none}
+    button,input,select,textarea{font:inherit}
+    button{background:var(--lime);color:var(--navy);font-weight:700;border:1px solid transparent;border-radius:7px;padding:12px 17px;cursor:pointer}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .secondary{background:transparent;color:var(--text);border-color:#52617a}
+    .quiet{color:var(--muted);font-size:13px}
+    .error{color:var(--danger)!important}
+    .success{color:var(--lime)!important}
+    .logo{width:156px;height:auto;max-width:100%;object-fit:contain}
+    .auth-wrap{display:grid;place-items:center;min-height:100vh;padding:24px}
+    .auth-box{width:100%;max-width:450px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 20px 60px #0005}
+    .auth-box .logo{display:block;margin:0 auto 24px}
+    .auth-box h1{text-align:center;font-size:26px;margin:0}
+    .auth-box .intro{text-align:center;margin:8px 0 24px;color:var(--muted);font-size:13px}
+    .auth-box button{width:100%;margin-top:20px}
+    label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600}
+    .auth-box label{margin-bottom:17px}
+    input,select,textarea{width:100%;min-width:0;background:#0b1730;border:1px solid #46546b;border-radius:7px;color:var(--text);padding:11px 12px;font-size:15px;min-height:46px}
+    input:disabled,select:disabled,textarea:disabled{opacity:.65}
+    textarea{min-height:110px;resize:vertical;line-height:1.55}
+    .status-panel .quiet + .quiet{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+    #authMessage{min-height:22px;text-align:center;overflow-wrap:anywhere}
+    .back{display:block;text-align:center;margin-top:22px;font-size:13px}
+    .shell{max-width:1120px;padding:0 28px 42px;margin:auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:14px 0}
+    header .logo{width:130px;max-height:76px}
+    .top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .top-actions a{font-size:13px}
+    .page-title{margin:28px 0 4px;font-size:clamp(25px,4vw,36px);line-height:1.15;overflow-wrap:anywhere}
+    .notice{border:1px solid #40516a;border-left:3px solid var(--lime);border-radius:6px;padding:13px 15px;color:var(--muted);background:#1b2b42;margin:20px 0;font-size:13px}
+    .workspace{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(220px,1fr);gap:18px;align-items:start}
+    .panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:24px;min-width:0}
+    .panel h2{margin:0;font-size:21px}
+    .panel p{overflow-wrap:anywhere}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+    .wide{grid-column:1/-1}
+    .submit-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+    .status{display:inline-block;font-size:12px;font-weight:700;padding:6px 10px;border-radius:5px;background:#463a28;color:#f7d58d}
+    .status.approved{background:#26412b;color:#c9ecad}
+    .status.none{background:#26354d;color:var(--muted)}
+    .status-panel h2{margin-bottom:16px}
+    .status-panel p{margin:12px 0 0}
+    #profileMessage{min-height:22px;overflow-wrap:anywhere}
+    .footer-note{margin-top:24px;color:var(--muted);font-size:12px}
+    @media(max-width:720px){.shell{padding:0 16px 30px}.workspace{grid-template-columns:1fr}.status-panel{grid-row:1}.panel{padding:20px}.page-title{margin-top:22px}}
+    @media(max-width:480px){.form-grid{grid-template-columns:1fr;gap:15px}.wide{grid-column:auto}.submit-row button{width:100%}.auth-box{padding:24px}.top-actions button{padding:10px;font-size:13px}header .logo{width:110px}.top-actions a{display:none}}
+  </style>
+</head>
+<body>
+  <section class="auth-wrap" id="authWrap">
+    <main class="auth-box">
+      <img class="logo" src="assets/kickora-logo.png" alt="KICKORA SCOUTING">
+      <h1>Academy Portal</h1>
+      <p class="intro">Private pilot access. Public registration is closed.</p>
+      <form id="loginForm" hidden>
+        <label for="email">Email address<input id="email" type="email" autocomplete="username" required></label>
+        <label for="password">Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button id="loginButton" type="submit">SECURE LOGIN</button>
+      </form>
+      <button id="switchAccount" class="secondary" type="button" hidden>Sign out / switch account</button>
+      <p class="quiet" id="authMessage" role="status">Checking session…</p>
+      <a class="back" href="./index.html">Back to KICKORA SCOUTING</a>
+    </main>
+  </section>
+  <div class="shell" id="academyPortal" hidden>
+    <header>
+      <a href="./index.html"><img class="logo" src="assets/kickora-logo.png" alt="KICKORA SCOUTING home"></a>
+      <div class="top-actions"><a href="./index.html">View website ↗</a><button id="logoutButton" class="secondary" type="button">Log out</button></div>
+    </header>
+    <main>
+      <h1 class="page-title" id="welcome">My academy profile</h1>
+      <p class="quiet">Manage your private academy record and its verification status.</p>
+      <div class="notice">Internal pilot: use fictional information only. Saving changes requires a new administrator verification. Player associations, contact details, public profiles and messaging are not enabled.</div>
+      <p id="profileMessage" role="status"></p>
+      <div class="workspace">
+        <section class="panel">
+          <h2>Academy profile</h2>
+          <p class="quiet">All fields are required except the description.</p>
+          <form id="profileForm">
+            <div class="form-grid">
+              <label class="wide" for="fullName">Representative name<input id="fullName" type="text" minlength="2" maxlength="80" autocomplete="off" required></label>
+              <label class="wide" for="academyName">Academy name<input id="academyName" type="text" minlength="2" maxlength="120" autocomplete="off" required></label>
+              <label for="country">Country<input id="country" type="text" minlength="2" maxlength="80" placeholder="Country" autocomplete="off" required></label>
+              <label for="city">City<input id="city" type="text" minlength="2" maxlength="80" placeholder="City" autocomplete="off" required></label>
+              <label class="wide" for="description">Academy description (optional)<textarea id="description" maxlength="1000" rows="4" placeholder="Describe your fictional football development programme"></textarea></label>
+            </div>
+            <div class="submit-row">
+              <button id="saveButton" type="submit">SUBMIT FOR VERIFICATION</button>
+              <button id="refreshButton" class="secondary" type="button">Refresh profile</button>
+            </div>
+          </form>
+        </section>
+        <aside class="panel status-panel">
+          <h2>Verification status</h2>
+          <span class="status none" id="profileStatus">Not created</span>
+          <p class="quiet" id="statusDescription">Create your academy profile to request verification.</p>
+          <p class="quiet">Player management is not available during this pilot.</p>
+        </aside>
+      </div>
+      <p class="footer-note">KICKORA SCOUTING · Private Academy Portal V7.0</p>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    'use strict';
+    const $=id=>document.getElementById(id);
+    const fields=['fullName','academyName','country','city','description'];
+    let accountId=null,revision=0,busy=false,logoutPending=false;
+    function message(id,text,kind=''){$(id).textContent=text;$(id).className=kind;}
+    function lockForm(value){
+      busy=value;fields.forEach(id=>$(id).disabled=value);
+      $('saveButton').disabled=value;$('refreshButton').disabled=value;
+    }
+    function paintStatus(label,kind,description){
+      $('profileStatus').textContent=label;$('profileStatus').className='status'+(kind?' '+kind:'');
+      $('statusDescription').textContent=description;
+    }
+    function clearPortal(){
+      accountId=null;lockForm(true);$('academyPortal').hidden=true;$('authWrap').hidden=false;
+      $('profileForm').reset();$('welcome').textContent='My academy profile';
+      paintStatus('Not created','none','Create your academy profile to request verification.');message('profileMessage','');
+    }
+    function showLogin(text='',kind=''){
+      revision++;clearPortal();$('loginForm').hidden=false;$('switchAccount').hidden=true;
+      $('loginForm').reset();$('loginButton').disabled=false;message('authMessage',text,kind);
+    }
+    function showSwitch(text,kind='error'){
+      revision++;clearPortal();$('loginForm').hidden=true;$('switchAccount').hidden=false;
+      $('switchAccount').disabled=false;$('loginForm').reset();message('authMessage',text,kind);
+    }
+    async function readOwnAccount(id){
+      const [profile,academy]=await Promise.all([
+        kickoraSupabase.from('profiles').select('full_name,role,country').eq('id',id).maybeSingle(),
+        kickoraSupabase.from('academies').select('name,country,city,description,verified').eq('owner_id',id).maybeSingle()
+      ]);
+      if(profile.error)throw profile.error;if(academy.error)throw academy.error;
+      return {profile:profile.data,academy:academy.data};
+    }
+    function paintProfile(profile,academy){
+      $('fullName').value=profile?.full_name||'';$('academyName').value=academy?.name||'';
+      $('country').value=academy?.country||profile?.country||'';$('city').value=academy?.city||'';$('description').value=academy?.description||'';
+      $('welcome').textContent=academy?.name?'Welcome, '+academy.name:'Create your academy profile';
+      if(!academy)paintStatus('Not created','none','Submit a fictional academy profile for administrator verification.');
+      else if(academy.verified===true)paintStatus('Verified','approved','An administrator has verified this pilot profile. Saving changes requires a new verification.');
+      else paintStatus('Awaiting verification','','Your academy is awaiting administrator verification.');
+    }
+    async function verifyAndLoad(successMessage='Profile loaded.'){
+      const token=++revision;lockForm(true);
+      try{
+        const auth=await kickoraSupabase.auth.getUser();if(token!==revision)return;
+        if(auth.error||!auth.data?.user){showSwitch('Unable to verify your active session. Sign out and try again.');return;}
+        const id=auth.data.user.id;
+        const access=await kickoraSupabase.rpc('kickora_academy_portal_access');if(token!==revision)return;
+        if(access.error)throw access.error;
+        if(access.data!==true){showSwitch('This account is not authorized for the private academy pilot.');return;}
+        const {profile,academy}=await readOwnAccount(id);if(token!==revision)return;
+        if(profile&&profile.role!=='academy'){showSwitch('Account role mismatch. Sign out and try again.');return;}
+        accountId=id;paintProfile(profile,academy);
+        $('authWrap').hidden=true;$('academyPortal').hidden=false;message('profileMessage',successMessage,'success');lockForm(false);
+      }catch{if(token===revision)showSwitch('Unable to load your academy profile. Check your connection and sign in again.');}
+    }
+    $('loginForm').addEventListener('submit',async e=>{
+      e.preventDefault();if($('loginButton').disabled)return;
+      const token=++revision;$('loginButton').disabled=true;message('authMessage','Signing in…');
+      try{
+        const {data,error}=await kickoraSupabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+        if(token!==revision)return;$('password').value='';
+        if(error||!data?.user){message('authMessage','Login failed. Check your credentials.','error');$('loginButton').disabled=false;return;}
+        await verifyAndLoad();
+      }catch{if(token===revision){message('authMessage','Connection error. Try again.','error');$('loginButton').disabled=false;}}
+      finally{$('password').value='';}
+    });
+    async function logout(){
+      if(logoutPending)return;logoutPending=true;revision++;clearPortal();
+      $('loginForm').hidden=true;$('switchAccount').hidden=false;$('switchAccount').disabled=true;message('authMessage','Signing out…');
+      try{const {error}=await kickoraSupabase.auth.signOut({scope:'local'});if(error)throw error;showLogin('Successfully logged out.','success');}
+      catch{showSwitch('Logout could not be confirmed. Please try again.');}finally{logoutPending=false;}
+    }
+    $('logoutButton').addEventListener('click',logout);$('switchAccount').addEventListener('click',logout);
+    $('refreshButton').addEventListener('click',async()=>{
+      if(!accountId||busy)return;
+      if(!window.confirm('Refresh your profile? Unsaved edits will be discarded.'))return;
+      message('profileMessage','Refreshing…');await verifyAndLoad();
+    });
+    $('profileForm').addEventListener('submit',async e=>{
+      e.preventDefault();if(!accountId||busy)return;
+      const payload={p_full_name:$('fullName').value.trim(),p_name:$('academyName').value.trim(),p_country:$('country').value.trim(),p_city:$('city').value.trim(),p_description:$('description').value.trim()};
+      if([payload.p_full_name,payload.p_name,payload.p_country,payload.p_city].some(value=>value.length<2)){
+        message('profileMessage','Complete all required fields before submitting.','error');return;
+      }
+      if(payload.p_full_name.length>80||payload.p_name.length>120||payload.p_country.length>80||payload.p_city.length>80||payload.p_description.length>1000){message('profileMessage','One or more fields are too long.','error');return;}
+      if(!window.confirm('Submit this fictional academy profile for verification? Saving changes requires a new review.'))return;
+      const token=++revision,id=accountId;let saved=false;
+      lockForm(true);message('profileMessage','Saving profile…');
+      try{
+        const auth=await kickoraSupabase.auth.getUser();if(token!==revision)return;
+        if(auth.error||auth.data?.user?.id!==id){showSwitch('Session changed. Sign in again.');return;}
+        const {data,error}=await kickoraSupabase.rpc('kickora_save_academy_profile',payload);if(token!==revision)return;
+        if(error||!data){message('profileMessage','Profile could not be saved. Check your fields and account access, then refresh.','error');paintStatus('Check status','none','Refresh your profile to check the current status.');return;}
+        saved=true;await verifyAndLoad('Profile saved and submitted for verification.');
+      }catch{if(token===revision){message('profileMessage',saved?'Save confirmed. Refresh your profile.':'Save not confirmed. Refresh before trying again.','error');paintStatus('Check status','none','Refresh your profile to check the current status.');}}
+      finally{if(token===revision&&accountId)lockForm(false);}
+    });
+    window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
+    async function initialize(){
+      try{
+        if(typeof kickoraSupabase==='undefined')throw new Error('SDK unavailable');
+        kickoraSupabase.auth.onAuthStateChange((event,session)=>{
+          if(event==='SIGNED_OUT'&&!logoutPending)showLogin('Session ended. Please sign in again.');
+          if(event==='SIGNED_IN'&&accountId&&session?.user?.id!==accountId)showSwitch('Session changed. Sign in again.');
+        });
+        const token=revision;const {data,error}=await kickoraSupabase.auth.getSession();if(token!==revision)return;
+        if(error)throw error;if(data?.session)await verifyAndLoad();else showLogin();
+      }catch{revision++;clearPortal();$('loginForm').hidden=true;$('switchAccount').hidden=true;message('authMessage','Unable to connect to Supabase. Reload the page.','error');}
+    }
+    initialize();
+  </script>
+</body>
+</html>

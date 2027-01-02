@@ -49,6 +49,20 @@
     .talent-top{display:flex;align-items:flex-start;gap:11px}.avatar{display:grid;place-items:center;flex:0 0 43px;height:43px;background:#233b3d;color:var(--lime);border:1px solid #536e42;border-radius:9px;font-weight:700;font-size:16px}
     .talent-card h3{margin:0;font-size:17px;line-height:1.3}.talent-card .position{margin:3px 0 0;color:var(--lime);font-size:13px;font-weight:700}
     .facts{display:grid;gap:7px;margin:16px 0 0}.facts div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #2d3e56;padding-top:7px}.facts dt{color:var(--muted);font-size:12px}.facts dd{margin:0;text-align:right;font-size:13px;font-weight:600;min-width:0}
+    .talent-video-action{width:100%;margin-top:16px;font-size:13px}
+    .video-panel{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+    .video-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .video-head h3{margin:0;font-size:20px}
+    .video-head p{margin:4px 0}
+    .video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:14px 0}
+    .video-card{border:1px solid var(--line);border-radius:8px;padding:14px;background:#101d34;overflow-wrap:anywhere}
+    .video-card h4{margin:0;font-size:15px}
+    .video-card p{font-size:13px;color:var(--muted);white-space:pre-wrap;margin:8px 0 12px}
+    .video-card button{font-size:13px;width:100%;padding:9px}
+    .video-card button[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}
+    .video-playback{margin-top:16px;max-width:760px}
+    .video-playback h4{font-size:16px;margin:0 0 10px}
+    .video-player{display:block;width:100%;max-height:66vh;aspect-ratio:16/9;object-fit:contain;background:#070e1c;border-radius:8px}
     @media(max-width:900px){.talents{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:720px){.shell{padding:0 16px 30px}.workspace{grid-template-columns:1fr}.status-panel{grid-row:1}.panel{padding:20px}.page-title{margin-top:22px}}
     @media(max-width:480px){.form-grid,.filters,.talents{grid-template-columns:1fr;gap:14px}.wide{grid-column:auto}.submit-row button,.directory-head button{width:100%}.auth-box{padding:24px}.top-actions button{padding:10px;font-size:13px}header .logo{width:110px}.top-actions a{display:none}}
@@ -119,9 +133,27 @@
           <div class="results-bar"><span id="resultCount" class="quiet" role="status"></span><button type="button" class="secondary" id="clearFilters">Clear filters</button></div>
           <div class="talents" id="talentGrid"></div>
           <p id="emptyState" class="quiet" hidden></p>
+          <section class="video-panel" id="videoPanel" aria-labelledby="videoPanelTitle" hidden>
+            <div class="video-head">
+              <div>
+                <h3 id="videoPanelTitle" tabindex="-1">Player videos</h3>
+                <p class="quiet">Approved fictional footage only</p>
+              </div>
+              <button type="button" class="secondary" id="closeVideos">Close videos</button>
+            </div>
+            <p class="quiet" id="videoListMessage" role="status" aria-live="polite"></p>
+            <div class="video-grid" id="scoutVideoGrid"></div>
+            <section id="videoPlayback" class="video-playback" aria-labelledby="videoPlaybackTitle" hidden>
+              <h4 id="videoPlaybackTitle">Video</h4>
+              <p class="quiet" id="videoPlaybackMessage" role="status" aria-live="polite"></p>
+              <video id="scoutVideoPlayer" class="video-player" controls playsinline preload="metadata"
+                     controlslist="nodownload" disablepictureinpicture disableremoteplayback hidden></video>
+              <p class="quiet">Access is rechecked regularly. If the directory refreshes, reopen the video.</p>
+            </section>
+          </section>
         </div>
       </section>
-      <p class="footer-note">KICKORA SCOUTING · Private Scout &amp; Club Portal V6.0</p>
+      <p class="footer-note">KICKORA SCOUTING · Private Scout &amp; Club Portal V8.1</p>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -132,6 +164,11 @@
     const fields = ['fullName','organization','country'];
     let accountId=null, revision=0, directoryRevision=0, busy=false, logoutPending=false, verified=false;
     let rows=[];
+    const VIDEO_BUCKET='kickora-pilot-videos', VIDEO_MAX=20000000;
+    const VIDEO_STORAGE_ENDPOINT='https://aslfdijpqjvlkdckfchy.supabase.co/storage/v1/object/authenticated';
+    const VIDEO_PUBLISHABLE_KEY='sb_publishable_kiNYaN5VDbf1RTDOHYGhOw_MWoxQl1z';
+    let videoEpoch=0, playbackEpoch=0, videoPlayerRow=null, videoRows=[];
+    let activeVideoId=null, scoutVideoUrl=null, videoController=null;
     function message(id,text,kind=''){$(id).textContent=text;$(id).className=kind;}
     function lockForm(value){
       busy=value;fields.forEach(id=>$(id).disabled=value);
@@ -140,7 +177,7 @@
     }
     function resetFilters(){['search','filterCountry','filterPosition','filterAge'].forEach(id=>$(id).value='');}
     function hideRows(note){
-      rows=[];$('talentGrid').replaceChildren();$('directoryContent').hidden=true;
+      closeVideoPanel();rows=[];$('talentGrid').replaceChildren();$('directoryContent').hidden=true;
       $('resultCount').textContent='';$('emptyState').hidden=true;
       $('directoryNote').textContent=note;$('directoryNote').hidden=false;
     }
@@ -208,10 +245,17 @@
       top.append(avatar,title);const facts=element('dl','facts');
       fact(facts,'Age',String(row.age_years)+' years');fact(facts,'Nationality',countryLabel(row.nationality));
       fact(facts,'Preferred foot',row.preferred_foot);fact(facts,'Current club',row.current_club);
-      card.append(top,facts);return card;
+      card.append(top,facts);
+      if(validUuid(row.player_id)){
+        const button=element('button','secondary talent-video-action','View videos');
+        button.type='button';button.addEventListener('click',()=>void openPlayerVideos(row));
+        card.append(button);
+      }
+      return card;
     }
     function renderDirectory(){
       if($('directoryContent').hidden)return;
+      closeVideoPanel();
       const search=normalized($('search').value),country=$('filterCountry').value,pos=normalized($('filterPosition').value),age=$('filterAge').value;
       const matching=rows.filter(row=>{
         const haystack=normalized([row.player_name,row.player_position,row.nationality,row.current_club,row.preferred_foot].join(' '));
@@ -319,6 +363,195 @@
     });
     window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
     window.setInterval(()=>{if(accountId&&verified&&!busy&&!document.hidden)loadDirectory();},60000);
+    function validUuid(id){
+      return typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
+    }
+    function validScoutVideo(row){
+      return validUuid(row?.video_id)&&row.object_path===row.video_id+'.mp4';
+    }
+    function videoContext(){
+      return {epoch:videoEpoch,revision,directoryRevision,account:accountId,player:videoPlayerRow?.player_id};
+    }
+    function videoCurrent(ctx){
+      return !!ctx.account&&!!ctx.player&&ctx.epoch===videoEpoch&&ctx.revision===revision&&
+        ctx.directoryRevision===directoryRevision&&ctx.account===accountId&&
+        ctx.player===videoPlayerRow?.player_id&&verified&&!document.hidden&&
+        !$('directoryContent').hidden&&rows.some(r=>r.player_id===ctx.player);
+    }
+    function playCurrent(ctx,token){
+      return videoCurrent(ctx)&&token===playbackEpoch;
+    }
+    function videoListMessage(text,kind=''){
+      $('videoListMessage').textContent=text;$('videoListMessage').className='quiet '+kind;
+    }
+    function playbackMessage(text,kind=''){
+      $('videoPlaybackMessage').textContent=text;$('videoPlaybackMessage').className='quiet '+kind;
+    }
+    function releaseScoutVideo(){
+      const player=$('scoutVideoPlayer');
+      player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+      if(scoutVideoUrl){URL.revokeObjectURL(scoutVideoUrl);scoutVideoUrl=null;}
+    }
+    function closePlayback(){
+      playbackEpoch++;
+      if(videoController){videoController.abort();videoController=null;}
+      activeVideoId=null;releaseScoutVideo();
+      $('videoPlayback').hidden=true;$('videoPlaybackTitle').textContent='Video';playbackMessage('');
+    }
+    function closeVideoPanel(){
+      videoEpoch++;closePlayback();
+      videoPlayerRow=null;videoRows=[];
+      $('scoutVideoGrid').replaceChildren();$('videoPanel').hidden=true;
+      $('videoPanelTitle').textContent='Player videos';videoListMessage('');
+    }
+    function denyVideoAccess(){
+      verified=false;$('directoryRefresh').hidden=true;
+      setStatus('Verification required','','Directory access is no longer authorized. Refresh your profile to check the current status.');
+      clearDirectory('Directory access denied. Refresh your profile.');
+    }
+    async function verifiedVideoSession(ctx){
+      const auth=await kickoraSupabase.auth.getUser();
+      if(!videoCurrent(ctx))return false;
+      if(auth.error||auth.data?.user?.id!==ctx.account){
+        showSwitch('Session changed. Sign in again.');return false;
+      }
+      return true;
+    }
+    async function requestApprovedVideos(ctx){
+      const {data,error}=await kickoraSupabase.rpc('kickora_scout_list_videos',{p_player_id:ctx.player});
+      if(!videoCurrent(ctx))return null;
+      if(error){
+        if(error.code==='42501'){denyVideoAccess();return null;}
+        throw error;
+      }
+      if(!Array.isArray(data))throw new Error('Invalid video list');
+      return data.filter(validScoutVideo).slice(0,3);
+    }
+    function showVideoList(){
+      const grid=$('scoutVideoGrid');grid.replaceChildren();
+      for(const row of videoRows){
+        const card=element('article','video-card');
+        card.append(element('h4','',row.title||'Test video'));
+        if(row.description)card.append(element('p','',row.description));
+        const button=element('button','secondary','Play video');
+        button.type='button';button.setAttribute('aria-pressed',String(row.video_id===activeVideoId));
+        button.addEventListener('click',()=>void loadScoutVideo(row));
+        card.append(button);grid.append(card);
+      }
+      videoListMessage(videoRows.length
+        ?videoRows.length+' approved '+(videoRows.length===1?'video':'videos')
+        :'No approved videos are currently available for this player.');
+    }
+    async function openPlayerVideos(row){
+      if(!accountId||!verified||busy||document.hidden||$('directoryContent').hidden||
+         !validUuid(row.player_id)||!rows.some(r=>r.player_id===row.player_id))return;
+      closeVideoPanel();videoPlayerRow=row;
+      const ctx=videoContext();
+      $('videoPanelTitle').textContent=(row.player_name||'Test player')+' · Football videos';
+      $('videoPanel').hidden=false;videoListMessage('Checking approved videos…');
+      $('videoPanel').scrollIntoView?.({block:'nearest'});
+      $('videoPanelTitle').focus?.({preventScroll:true});
+      try{
+        if(!await verifiedVideoSession(ctx))return;
+        const result=await requestApprovedVideos(ctx);
+        if(!videoCurrent(ctx)||result===null)return;
+        videoRows=result;showVideoList();
+      }catch{
+        if(videoCurrent(ctx)){
+          videoRows=[];$('scoutVideoGrid').replaceChildren();
+          videoListMessage('Unable to load approved videos. Close and reopen this section.','error');
+        }
+      }
+    }
+    async function loadScoutVideo(row){
+      const ctx=videoContext();
+      if(!videoCurrent(ctx)||busy||!validScoutVideo(row)||!videoRows.some(r=>r.video_id===row.video_id))return;
+      closePlayback();
+      const token=playbackEpoch,controller=new AbortController();
+      videoController=controller;activeVideoId=row.video_id;
+      showVideoList();$('videoPlayback').hidden=false;
+      $('videoPlaybackTitle').textContent=row.title||'Test video';
+      playbackMessage('Checking current video access…');
+      try{
+        if(!await verifiedVideoSession(ctx)||!playCurrent(ctx,token))return;
+        // Reconfirm both scout verification and the individual video approval
+        // immediately before requesting its bytes.
+        const currentRows=await requestApprovedVideos(ctx);
+        if(!playCurrent(ctx,token)||currentRows===null)return;
+        const approved=currentRows.find(r=>r.video_id===row.video_id&&r.object_path===row.object_path);
+        if(!approved){
+          closePlayback();videoRows=currentRows;showVideoList();
+          videoListMessage('This video is no longer approved or available.','error');return;
+        }
+        videoRows=currentRows;showVideoList();
+        const sessionResult=await kickoraSupabase.auth.getSession();
+        if(!playCurrent(ctx,token))return;
+        const session=sessionResult.data?.session;
+        if(sessionResult.error||session?.user?.id!==ctx.account||
+           typeof session.access_token!=='string'||!session.access_token)throw new Error('VIDEO_SESSION');
+        playbackMessage('Loading private MP4…');
+        const response=await fetch(VIDEO_STORAGE_ENDPOINT+'/'+VIDEO_BUCKET+'/'+encodeURIComponent(approved.object_path),{
+          method:'GET',headers:{apikey:VIDEO_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
+          cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal
+        });
+        if(!playCurrent(ctx,token))return;
+        if(!response.ok)throw new Error('VIDEO_HTTP_'+response.status);
+        if(Number(response.headers.get('content-length'))>VIDEO_MAX)throw new Error('VIDEO_SIZE');
+        const original=await response.blob();
+        if(!playCurrent(ctx,token))return;
+        if(!original||typeof original.size!=='number'||original.size<12||original.size>VIDEO_MAX)
+          throw new Error('VIDEO_SIZE');
+        const mime=(original.type||'').split(';')[0].trim().toLowerCase();
+        if(mime&&mime!=='video/mp4'&&mime!=='application/octet-stream')throw new Error('VIDEO_TYPE');
+        const marker=new Uint8Array(await original.slice(4,8).arrayBuffer());
+        if(!playCurrent(ctx,token))return;
+        if(marker.length!==4||marker[0]!==102||marker[1]!==116||marker[2]!==121||marker[3]!==112)
+          throw new Error('VIDEO_FORMAT');
+        // One last server-side authorization check before displaying a Blob.
+        const finalRows=await requestApprovedVideos(ctx);
+        if(!playCurrent(ctx,token)||finalRows===null)return;
+        if(!finalRows.some(r=>r.video_id===row.video_id&&r.object_path===row.object_path)){
+          closePlayback();videoRows=finalRows;showVideoList();
+          videoListMessage('This video is no longer approved or available.','error');return;
+        }
+        videoRows=finalRows;showVideoList();
+        const data=mime==='video/mp4'?original:new Blob([original],{type:'video/mp4'});
+        scoutVideoUrl=URL.createObjectURL(data);
+        const player=$('scoutVideoPlayer');player.hidden=false;player.src=scoutVideoUrl;player.load();
+        playbackMessage('Private approved test video. Press play.','success');
+        $('videoPlayback').scrollIntoView?.({block:'nearest'});
+      }catch(error){
+        if(playCurrent(ctx,token)){
+          releaseScoutVideo();
+          const code=String(error?.message||'');
+          const diagnostic=/^VIDEO_HTTP_\d{3}$/.test(code)
+            ?'Storage returned HTTP '+code.slice(-3)+'.'
+            :code==='VIDEO_SESSION'?'Your session could not be verified.'
+            :code==='VIDEO_SIZE'||code==='VIDEO_TYPE'||code==='VIDEO_FORMAT'?'The returned file is not a valid pilot MP4.'
+            :'The request could not be completed.';
+          playbackMessage('Unable to load the private video. '+diagnostic,'error');
+          // Check for a status change, rather than retrying or loosening access.
+          try{
+            const latest=await requestApprovedVideos(ctx);
+            if(playCurrent(ctx,token)&&latest!==null){
+              videoRows=latest;
+              if(!latest.some(r=>r.video_id===row.video_id)){
+                closePlayback();showVideoList();
+                videoListMessage('This video is no longer approved or available.','error');
+              }else showVideoList();
+            }
+          }catch{}
+        }
+      }finally{if(videoController===controller)videoController=null;}
+    }
+    $('closeVideos').addEventListener('click',closeVideoPanel);
+    $('scoutVideoPlayer').addEventListener('error',()=>{
+      if(scoutVideoUrl&&activeVideoId){
+        releaseScoutVideo();playbackMessage('This video could not be played.','error');
+      }
+    });
+    window.addEventListener('pagehide',closeVideoPanel);
+
     async function initialize(){
       try{
         if(typeof kickoraSupabase==='undefined')throw new Error('SDK unavailable');

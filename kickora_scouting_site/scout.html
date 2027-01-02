@@ -63,6 +63,16 @@
     .video-playback{margin-top:16px;max-width:760px}
     .video-playback h4{font-size:16px;margin:0 0 10px}
     .video-player{display:block;width:100%;max-height:66vh;aspect-ratio:16/9;object-fit:contain;background:#070e1c;border-radius:8px}
+    .shortlist-add{width:100%;margin-top:8px;font-size:13px}
+    .shortlist-notes{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
+    .shortlist-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .shortlist-actions button{flex:1 1 105px;font-size:13px;padding:9px}
+    #shortlistEdit{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+    #shortlistEdit h3{margin:0 0 14px}
+    #shortlistEdit textarea{width:100%;min-height:110px;resize:vertical;background:var(--navy);color:var(--text);border:1px solid #46546b;border-radius:7px;padding:12px;font:inherit}
+    #shortlistEdit label{margin-bottom:14px}
+    #shortlistEdit select{max-width:220px}
+    #shortlistEdit textarea:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
     @media(max-width:900px){.talents{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:720px){.shell{padding:0 16px 30px}.workspace{grid-template-columns:1fr}.status-panel{grid-row:1}.panel{padding:20px}.page-title{margin-top:22px}}
     @media(max-width:480px){.form-grid,.filters,.talents{grid-template-columns:1fr;gap:14px}.wide{grid-column:auto}.submit-row button,.directory-head button{width:100%}.auth-box{padding:24px}.top-actions button{padding:10px;font-size:13px}header .logo{width:110px}.top-actions a{display:none}}
@@ -153,7 +163,30 @@
           </section>
         </div>
       </section>
-      <p class="footer-note">KICKORA SCOUTING · Private Scout &amp; Club Portal V8.1</p>
+      <section class="panel directory" id="shortlistPanel" aria-labelledby="shortlistTitle" hidden>
+        <div class="directory-head">
+          <div><h2 id="shortlistTitle" tabindex="-1">My shortlist</h2><p class="quiet">Save approved test players and record your own scouting assessments. No real personal information.</p></div>
+          <button type="button" class="secondary" id="shortlistRefresh">Refresh shortlist</button>
+        </div>
+        <p id="shortlistCount" class="quiet"></p>
+        <p id="shortlistMessage" class="quiet" role="status" aria-live="polite"></p>
+        <div class="talents" id="shortlistGrid"></div>
+        <form id="shortlistEdit" hidden>
+          <h3 id="shortlistEditorName">Assessment</h3>
+          <label for="shortlistRating">Rating (optional)
+            <select id="shortlistRating">
+              <option value="">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option>
+              <option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option>
+            </select>
+          </label>
+          <label for="shortlistNotes">Private test notes (optional · maximum 1,000 characters)
+            <textarea id="shortlistNotes" maxlength="1000" placeholder="Fictional football assessment only" autocomplete="off"></textarea>
+          </label>
+          <div class="submit-row"><button type="submit" id="shortlistSave">Save assessment</button>
+            <button type="button" class="secondary" id="shortlistCancel">Cancel</button></div>
+        </form>
+      </section>
+      <p class="footer-note">KICKORA SCOUTING · Private Scout &amp; Club Portal V9.0</p>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -182,7 +215,7 @@
       $('directoryNote').textContent=note;$('directoryNote').hidden=false;
     }
     function clearDirectory(note,reset=false){
-      directoryRevision++;hideRows(note);
+      directoryRevision++;hideRows(note);resetShortlist();
       if(reset){resetFilters();$('filterCountry').replaceChildren(new Option('All countries',''));}
     }
     function setStatus(label,kind,desc){
@@ -250,6 +283,10 @@
         const button=element('button','secondary talent-video-action','View videos');
         button.type='button';button.addEventListener('click',()=>void openPlayerVideos(row));
         card.append(button);
+        const add=element('button','secondary shortlist-add','Add to shortlist');
+        add.type='button';slButtons.set(row.player_id,add);
+        add.addEventListener('click',()=>{if(!slCanAct())return;if(slSaved(row.player_id))goToShortlist();else void mutateShortlist('add',row.player_id);});
+        card.append(add);
       }
       return card;
     }
@@ -261,7 +298,7 @@
         const haystack=normalized([row.player_name,row.player_position,row.nationality,row.current_club,row.preferred_foot].join(' '));
         return (!search||haystack.includes(search))&&(!country||normalized(row.nationality)===country)&&(!pos||normalized(row.player_position)===pos)&&(!age||String(row.age_years)===age);
       });
-      $('talentGrid').replaceChildren(...matching.map(talentCard));
+      slButtons.clear();$('talentGrid').replaceChildren(...matching.map(talentCard));syncShortlistButtons();
       $('resultCount').textContent=matching.length+' of '+rows.length+' available test profiles';
       $('emptyState').hidden=matching.length!==0;
       $('emptyState').textContent=rows.length?'No profiles match your filters.':'No approved pilot profiles are currently available.';
@@ -277,10 +314,10 @@
       renderDirectory();
     }
     async function loadDirectory(token=revision,id=accountId){
-      if(!id||!verified||document.hidden)return;
+      if(!id||!verified||document.hidden||slMutating)return;
       const seq=++directoryRevision;
       const current=()=>token===revision&&seq===directoryRevision&&accountId===id&&!document.hidden;
-      hideRows('Checking verified directory access…');$('directoryRefresh').disabled=true;
+      hideRows('Checking verified directory access…');beginShortlistCheck();$('directoryRefresh').disabled=true;
       try{
         const auth=await kickoraSupabase.auth.getUser();if(!current())return;
         if(auth.error||auth.data?.user?.id!==id){showSwitch('Session changed. Sign in again.');return;}
@@ -289,12 +326,12 @@
           if(error.code==='42501'){
             verified=false;$('directoryRefresh').hidden=true;
             setStatus('Verification required','','Directory access is no longer authorized. Refresh your profile to check the current status.');
-            hideRows('Directory access denied. Refresh your profile.');
-          }else{hideRows('Unable to load the private directory. Try refreshing.');}
+            hideRows('Directory access denied. Refresh your profile.');resetShortlist();
+          }else{hideRows('Unable to load the private directory. Try refreshing.');resetShortlist();}
           return;
         }
-        showDirectory(data);
-      }catch{if(current())hideRows('Unable to load the private directory. Try refreshing.');}
+        showDirectory(data);await refreshShortlist();
+      }catch{if(current()){hideRows('Unable to load the private directory. Try refreshing.');resetShortlist();}}
       finally{if(current())$('directoryRefresh').disabled=busy;}
     }
     async function verifyAndLoad(successMessage='Profile loaded.'){
@@ -376,7 +413,7 @@
       return !!ctx.account&&!!ctx.player&&ctx.epoch===videoEpoch&&ctx.revision===revision&&
         ctx.directoryRevision===directoryRevision&&ctx.account===accountId&&
         ctx.player===videoPlayerRow?.player_id&&verified&&!document.hidden&&
-        !$('directoryContent').hidden&&rows.some(r=>r.player_id===ctx.player);
+        !$('directoryContent').hidden&&knownPlayer(ctx.player);
     }
     function playCurrent(ctx,token){
       return videoCurrent(ctx)&&token===playbackEpoch;
@@ -444,7 +481,7 @@
     }
     async function openPlayerVideos(row){
       if(!accountId||!verified||busy||document.hidden||$('directoryContent').hidden||
-         !validUuid(row.player_id)||!rows.some(r=>r.player_id===row.player_id))return;
+         !validUuid(row.player_id)||!knownPlayer(row.player_id))return;
       closeVideoPanel();videoPlayerRow=row;
       const ctx=videoContext();
       $('videoPanelTitle').textContent=(row.player_name||'Test player')+' · Football videos';
@@ -550,7 +587,169 @@
         releaseScoutVideo();playbackMessage('This video could not be played.','error');
       }
     });
-    window.addEventListener('pagehide',closeVideoPanel);
+    window.addEventListener('pagehide',()=>{closeVideoPanel();resetShortlist();});
+
+    // V9: each verified scout has an independent private shortlist.
+    let slRows=[], slSummary=null, slLoaded=false, slMutating=false, slEpoch=0, slEditId=null;
+    const slButtons=new Map();
+    let slActionButtons=[];
+    function slMessage(text,kind=''){
+      $('shortlistMessage').textContent=text;$('shortlistMessage').className='quiet '+kind;
+    }
+    function slCanAct(){
+      return !!accountId&&verified&&!busy&&!document.hidden&&slLoaded&&!slMutating&&!$('directoryContent').hidden;
+    }
+    function slSaved(id){return slRows.find(r=>r.player_id===id);}
+    function knownPlayer(id){return rows.some(r=>r.player_id===id)||(slLoaded&&!!slSaved(id));}
+    function syncShortlistButtons(){
+      for(const [id,button] of slButtons){
+        const saved=!!slSaved(id);
+        button.textContent=saved?'Saved · view shortlist':'Add to shortlist';
+        button.disabled=!slCanAct()||(!saved&&slSummary.total_saved>=slSummary.max_saved);
+      }
+      $('shortlistRefresh').disabled=!slCanAct()&&(!accountId||!verified||busy||slMutating||document.hidden||$('directoryContent').hidden);
+      for(const button of slActionButtons)button.disabled=!slCanAct();
+      for(const id of ['shortlistRating','shortlistNotes','shortlistSave','shortlistCancel'])$(id).disabled=!slCanAct();
+    }
+    function clearShortlistEditor(){
+      slEditId=null;$('shortlistEdit').hidden=true;$('shortlistEditorName').textContent='';
+      $('shortlistRating').value='';$('shortlistNotes').value='';
+    }
+    function resetShortlist(){
+      slEpoch++;slRows=[];slSummary=null;slLoaded=false;slMutating=false;
+      slButtons.clear();slActionButtons=[];clearShortlistEditor();
+      $('shortlistGrid').replaceChildren();$('shortlistPanel').hidden=true;
+      $('shortlistCount').textContent='';slMessage('');
+    }
+    function beginShortlistCheck(){
+      slEpoch++;slLoaded=false;slActionButtons=[];
+      $('shortlistGrid').replaceChildren();$('shortlistEdit').hidden=true;
+      $('shortlistCount').textContent='';$('shortlistRefresh').disabled=true;
+      if(!$('shortlistPanel').hidden)slMessage('Checking shortlist access…');
+      syncShortlistButtons();$('shortlistRefresh').disabled=true;
+    }
+    function goToShortlist(){
+      if(!slCanAct())return;
+      $('shortlistPanel').scrollIntoView?.({block:'start'});
+      $('shortlistTitle').focus?.({preventScroll:true});
+    }
+    function editShortlist(row){
+      if(!slCanAct()||!slSaved(row.player_id))return;
+      if(slEditId===row.player_id){
+        $('shortlistEdit').scrollIntoView?.({block:'nearest'});return;
+      }
+      if(slEditId&&!window.confirm('Discard the assessment you are editing?'))return;
+      slEditId=row.player_id;
+      $('shortlistEditorName').textContent='Assessment · '+(row.player_name||'Test player');
+      $('shortlistRating').value=row.rating==null?'':String(row.rating);
+      $('shortlistNotes').value=row.notes||'';
+      $('shortlistEdit').hidden=false;
+      $('shortlistEdit').scrollIntoView?.({block:'nearest'});$('shortlistRating').focus?.({preventScroll:true});
+    }
+    function makeShortlistCard(row){
+      const card=element('article','talent-card');
+      card.append(element('h3','',row.player_name||'Test player'),element('p','position',row.player_position||'Position not specified'));
+      const facts=element('dl','facts');
+      fact(facts,'Age',String(row.age_years)+' years');fact(facts,'Nationality',countryLabel(row.nationality));
+      fact(facts,'Preferred foot',row.preferred_foot);fact(facts,'Current club',row.current_club);
+      fact(facts,'Rating',row.rating==null?'Not rated':String(row.rating)+' / 5');
+      card.append(facts,element('p','shortlist-notes',row.notes||'No assessment notes.'));
+      const actions=element('div','shortlist-actions');
+      for(const [label,action] of [
+        ['View videos',()=>void openPlayerVideos(row)],
+        ['Edit assessment',()=>editShortlist(row)],
+        ['Remove',()=>{if(slCanAct()&&slSaved(row.player_id)&&window.confirm('Remove this player from your shortlist? Your saved rating and notes will also be deleted.'))void mutateShortlist('remove',row.player_id);}]
+      ]){
+        const button=element('button','secondary',label);button.type='button';button.disabled=!slCanAct();
+        button.addEventListener('click',action);slActionButtons.push(button);actions.append(button);
+      }
+      card.append(actions);return card;
+    }
+    function renderShortlist(){
+      slActionButtons=[];$('shortlistGrid').replaceChildren(...slRows.map(makeShortlistCard));
+      const {total_saved,available_saved,max_saved}=slSummary;
+      const hidden=total_saved-available_saved;
+      $('shortlistCount').textContent=total_saved+' / '+max_saved+' saved · '+available_saved+' available'+
+        (hidden?' · '+hidden+' temporarily unavailable (saved slots retained)':'');
+      if(!slRows.length)slMessage(total_saved?'No saved players are currently eligible.':'Your shortlist is empty. Add a player from Discover talent.');
+      else slMessage('');
+      if(slEditId){
+        const row=slSaved(slEditId);
+        if(!row)clearShortlistEditor();
+        else{$('shortlistEditorName').textContent='Assessment · '+(row.player_name||'Test player');$('shortlistEdit').hidden=false;}
+      }
+      syncShortlistButtons();
+    }
+    async function refreshShortlist(){
+      if(!accountId||!verified||busy||document.hidden||$('directoryContent').hidden)return false;
+      const id=accountId,token=revision;
+      if(videoPlayerRow&&!rows.some(r=>r.player_id===videoPlayerRow.player_id))closeVideoPanel();
+      beginShortlistCheck();
+      const seq=slEpoch, current=()=>seq===slEpoch&&token===revision&&id===accountId&&verified&&!document.hidden&&!$('directoryContent').hidden;
+      $('shortlistPanel').hidden=false;slMessage('Checking shortlist access…');
+      try{
+        const auth=await kickoraSupabase.auth.getUser();if(!current())return false;
+        if(auth.error||auth.data?.user?.id!==id){showSwitch('Session changed. Sign in again.');return false;}
+        const [list,summary]=await Promise.all([
+          kickoraSupabase.rpc('kickora_shortlist_list'),kickoraSupabase.rpc('kickora_shortlist_summary')
+        ]);
+        if(!current())return false;
+        if(list.error?.code==='42501'||summary.error?.code==='42501'){denyVideoAccess();return false;}
+        const totals=summary.data?.[0];
+        if(list.error||summary.error||!Array.isArray(list.data)||!totals||
+           !Number.isInteger(totals.total_saved)||!Number.isInteger(totals.available_saved)||totals.max_saved!==50||
+           totals.available_saved<0||totals.total_saved<totals.available_saved||totals.total_saved>50)
+          throw new Error('Invalid shortlist response');
+        slRows=list.data.filter(r=>validUuid(r.player_id)&&Number.isInteger(r.age_years)&&r.age_years>=18&&r.age_years<=21);
+        if(slRows.length!==totals.available_saved)throw new Error('Shortlist changed during refresh');
+        slSummary=totals;slLoaded=true;slMutating=false;renderShortlist();return true;
+      }catch{
+        if(current()){
+          slRows=[];slSummary=null;slLoaded=false;slMutating=false;clearShortlistEditor();
+          $('shortlistGrid').replaceChildren();$('shortlistCount').textContent='';
+          slMessage('Unable to load your private shortlist. Refresh to try again.','error');syncShortlistButtons();
+        }
+        return false;
+      }
+    }
+    async function mutateShortlist(action,id,assessment={}){
+      if(!slCanAct()||!validUuid(id)||!['add','update','remove'].includes(action))return;
+      if(action==='add'&&(!rows.some(r=>r.player_id===id)||slSaved(id)||slSummary.total_saved>=slSummary.max_saved))return;
+      if(action!=='add'&&!slSaved(id))return;
+      slMutating=true;syncShortlistButtons();
+      $('directoryRefresh').disabled=true;
+      slMessage('Saving shortlist…');const token=revision,seq=slEpoch,owner=accountId;
+      const current=()=>token===revision&&seq===slEpoch&&owner===accountId&&verified&&!document.hidden&&!$('directoryContent').hidden;
+      let saved=false;
+      try{
+        const auth=await kickoraSupabase.auth.getUser();if(!current())return;
+        if(auth.error||auth.data?.user?.id!==owner){showSwitch('Session changed. Sign in again.');return;}
+        const {data,error}=await kickoraSupabase.rpc('kickora_shortlist_'+action,{p_player_id:id,...assessment});
+        if(!current())return;
+        saved=!error&&(data===true||(action==='remove'&&data===false));
+        if(saved&&slEditId===id&&action!=='add')clearShortlistEditor();
+      }catch{}finally{
+        if(current()){
+          // Recheck server access and actual saved records after each write, even on failure.
+          slMutating=false;
+          const ok=await refreshShortlist();
+          if(token===revision&&owner===accountId&&verified&&!document.hidden){
+            $('directoryRefresh').disabled=busy;
+            if(ok)slMessage(saved?({add:'Player added to your shortlist.',update:'Assessment saved.',remove:'Player removed from your shortlist.'}[action]):'Change not confirmed. Check the refreshed shortlist before retrying.',saved?'success':'error');
+          }
+        }
+      }
+    }
+    $('shortlistRefresh').addEventListener('click',()=>{if(!slMutating)void refreshShortlist();});
+    $('shortlistCancel').addEventListener('click',()=>{if(slCanAct())clearShortlistEditor();});
+    $('shortlistEdit').addEventListener('submit',e=>{
+      e.preventDefault();if(!slCanAct()||!slEditId||!slSaved(slEditId))return;
+      const text=$('shortlistNotes').value.trim(),raw=$('shortlistRating').value,rating=raw===''?null:Number(raw);
+      if(text.length>1000||(rating!==null&&(!Number.isInteger(rating)||rating<1||rating>5))){
+        slMessage('Choose a rating from 1 to 5 and use at most 1,000 characters.','error');return;
+      }
+      void mutateShortlist('update',slEditId,{p_rating:rating,p_notes:text});
+    });
 
     async function initialize(){
       try{

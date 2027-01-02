@@ -9,6 +9,21 @@
   <link rel="icon" type="image/png" href="assets/kickora-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Existing brand styles remain in styles.css; these rules apply only to pilot access. */
+    .portal-list{display:grid;gap:10px;margin:20px 0 16px}
+    .portal-option{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border:1px solid #43536e;border-radius:8px;background:#0b1730;color:#f7f9fc;text-decoration:none;min-width:0}
+    .portal-option:hover{border-color:#a3e635;background:#14233e}
+    .portal-option strong{display:block;color:#f7f9fc;font-size:16px}
+    .portal-option small{display:block;color:#a9b5c8;font-size:12px;line-height:1.5;margin-top:3px}
+    .portal-arrow{color:#a3e635;font-size:19px;flex-shrink:0}
+    .portal-admin{display:block;text-align:center;color:#a3e635;font-size:13px;font-weight:600;padding:10px 0}
+    .portal-option:focus-visible,.portal-admin:focus-visible,.footer-access:focus-visible{outline:2px solid #a3e635;outline-offset:3px}
+    #modalBackdrop .modal{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow-y:auto}
+    #previewForm[hidden],#formFeedback[hidden]{display:none!important}
+    .footer-access{background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+    .footer-access:hover{color:#a3e635}
+  </style>
 </head>
 <body>
   <div class="topline"><span>GLOBAL FOOTBALL TALENT NETWORK</span><span>AFRICA → THE WORLD</span></div>
@@ -22,7 +37,7 @@
       <a href="#discover" class="nav-link">Discover players</a>
       <a href="#academies" class="nav-link">Academies</a>
       <a href="#about" class="nav-link">About</a>
-      <button class="btn btn-outline nav-register" data-open="register">Join KICKORA</button>
+      <button class="btn btn-outline nav-register" type="button" data-open="register" aria-haspopup="dialog">Sign in</button>
     </nav>
   </header>
 
@@ -35,7 +50,7 @@
         <p class="hero-lead">Discover emerging football talent. Connect ambitious players with trusted scouts, academies and clubs around the world.</p>
         <div class="hero-actions">
           <a class="btn btn-lime" href="#discover">Discover talent <span>↗</span></a>
-          <button class="btn btn-ghost" data-open="register">Create a profile</button>
+          <button class="btn btn-ghost" type="button" data-open="register" aria-haspopup="dialog">Access your portal</button>
         </div>
         <div class="hero-proof"><span class="proof-mark">K</span><span>Built to give every promising player<br>the opportunity to be seen.</span></div>
       </div>
@@ -54,7 +69,7 @@
     </section>
 
     <section class="stats-strip">
-      <div><strong>15–21</strong><span>PLAYER AGE RANGE</span></div>
+      <div><strong>15–21</strong><span>PLANNED PLAYER AGE RANGE</span></div>
       <div><strong>01 <i>→</i> ∞</strong><span>LOCAL ROOTS. GLOBAL VISION.</span></div>
       <div><strong>360°</strong><span>PLAYER SHOWCASE</span></div>
       <div><strong>ONE</strong><span>SHARED LOVE OF FOOTBALL</span></div>
@@ -88,14 +103,14 @@
         </article>
       </div>
       <p class="empty-state" id="emptyState" hidden>No sample profiles match those filters. Try another search.</p>
-      <div class="center-action"><button class="btn btn-outline" data-open="register">I’m a player — get discovered <span>↗</span></button></div>
+      <div class="center-action"><a class="btn btn-outline" href="./player.html">Player portal <span>↗</span></a></div>
     </section>
 
     <section class="feature-band" id="academies">
       <div class="feature-visual"><div class="feature-ring"></div><div class="feature-monogram">K<span>+</span></div><div class="feature-caption">CONNECTING<br>THE FOOTBALL WORLD</div></div>
       <div class="feature-copy"><p class="eyebrow">02 — THE NETWORK</p><h2>One platform.<br><em>More opportunities.</em></h2><p>Whether you are a player building your future, an academy developing potential, or a scout searching for the next talent, KICKORA is designed to bring the football community closer.</p>
         <div class="feature-list"><div><b>01</b><span><strong>Players</strong><small>Build a sporting profile and showcase your game.</small></span></div><div><b>02</b><span><strong>Scouts & clubs</strong><small>Discover prospects with structured player information.</small></span></div><div><b>03</b><span><strong>Academies</strong><small>Give your programme and players greater visibility.</small></span></div></div>
-        <button class="btn btn-lime" data-open="register">Join the network ↗</button>
+        <button class="btn btn-lime" type="button" data-open="register" aria-haspopup="dialog">Access the pilot ↗</button>
       </div>
     </section>
 
@@ -107,31 +122,32 @@
 
     <section class="cta-section">
       <p class="eyebrow">YOUR JOURNEY STARTS HERE</p><h2>Make your talent<br><em>impossible to miss.</em></h2>
-      <button class="btn btn-lime" data-open="register">Become part of KICKORA ↗</button>
+      <button class="btn btn-lime" type="button" data-open="register" aria-haspopup="dialog">Sign in to KICKORA ↗</button>
     </section>
   </main>
 
   <footer>
     <div class="footer-brand"><img src="assets/kickora-logo.png" alt="KICKORA SCOUTING"><p>DISCOVER TALENT. CONNECT OPPORTUNITY.</p></div>
-    <div class="footer-links"><a href="#discover">Discover</a><a href="#academies">Academies</a><a href="#about">About</a><a href="mailto:hello@kickora.example">Contact</a></div>
-    <div class="footer-bottom"><span>© 2026 KICKORA SCOUTING — CONCEPT PREVIEW</span><span>BUILT FOR THE NEXT GENERATION.</span></div>
-    <p class="safety-note">This preview uses fictional sample profiles. Player registration, video uploads, messaging and scouting accounts are not active yet. Any real launch will require privacy, safeguarding, consent and moderation systems, especially for users under 18.</p>
+    <div class="footer-links"><a href="#discover">Discover</a><a href="#academies">Academies</a><a href="#about">About</a><button class="footer-access" type="button" data-open="register" aria-haspopup="dialog">Sign in</button></div>
+    <div class="footer-bottom"><span>© 2026–2027 KICKORA SCOUTING — PUBLIC PREVIEW</span><span>BUILT FOR THE NEXT GENERATION.</span></div>
+    <p class="safety-note">This public preview uses fictional sample profiles. Private pilot portals are available only to invited test accounts. Public registration, video uploads and messaging are not active. Do not submit real player data or information about minors during the pilot.</p>
   </footer>
 
   <div class="modal-backdrop" id="modalBackdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
-      <p class="eyebrow">KICKORA SCOUTING NETWORK</p><h2 id="modalTitle">Join the <em>movement.</em></h2>
-      <p class="modal-intro">This is a preview of the future registration flow. No information is sent or stored.</p>
-      <form id="previewForm">
-        <label>Your name<input required placeholder="Enter your name"></label>
-        <label>I want to join as<select required><option value="">Choose account type</option><option>Player</option><option>Scout / Club</option><option>Academy</option></select></label>
-        <label>Email address<input type="email" required placeholder="you@example.com"></label>
-        <label class="consent"><input type="checkbox" required> I understand this is a non-functional preview and my details will not be submitted.</label>
-        <button class="btn btn-lime full-width" type="submit">Preview registration ↗</button>
-      </form>
-      
-      <p class="form-feedback" id="formFeedback" role="status"></p>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="pilotAccessIntro">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      <p class="eyebrow">PRIVATE PILOT ACCESS</p>
+      <h2 id="modalTitle">Choose your <em>portal.</em></h2>
+      <p class="modal-intro" id="pilotAccessIntro">Sign in with an invited test account. Public registration is closed.</p>
+      <div class="portal-list">
+        <a class="portal-option" href="./player.html"><span><strong>Player Portal</strong><small>Manage your private football profile.</small></span><span class="portal-arrow" aria-hidden="true">↗</span></a>
+        <a class="portal-option" href="./scout.html"><span><strong>Scout &amp; Club Portal</strong><small>Manage verification and discover approved test talent.</small></span><span class="portal-arrow" aria-hidden="true">↗</span></a>
+        <a class="portal-option" href="./academy.html"><span><strong>Academy Portal</strong><small>Manage your academy profile and verification.</small></span><span class="portal-arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <a class="portal-admin" href="./admin.html">Administrator access ↗</a>
+      <!-- Retain these empty elements for compatibility with the existing app.js. -->
+      <form id="previewForm" hidden aria-hidden="true"></form>
+      <p class="form-feedback" id="formFeedback" hidden></p>
     </section>
   </div>
 
@@ -140,16 +156,44 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="app.js"></script>
+  <script>
+    // Restore focus and close the mobile menu when the existing app.js opens the access dialog.
+    (() => {
+      const backdrop = document.getElementById('modalBackdrop');
+      const closeButton = document.getElementById('modalClose');
+      const nav = document.getElementById('mainNav');
+      const toggle = document.getElementById('menuToggle');
+      let previousFocus = null;
+      document.querySelectorAll('[data-open="register"]').forEach(button => {
+        button.addEventListener('click', () => {
+          previousFocus = button;
+          if (nav.classList.contains('open')) {
+            nav.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.textContent = '☰';
+            if (nav.contains(button)) previousFocus = toggle;
+          }
+          if (!backdrop.hidden) closeButton.focus();
+        });
+      });
+      new MutationObserver(() => {
+        if (backdrop.hidden && previousFocus) {
+          previousFocus.focus();
+          previousFocus = null;
+        }
+      }).observe(backdrop, {attributes: true, attributeFilter: ['hidden']});
+      backdrop.addEventListener('keydown', event => {
+        if (event.key !== 'Tab' || backdrop.hidden) return;
+        const items = [...backdrop.querySelectorAll('button:not([disabled]), a[href]')];
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
-
-    
-  
-
-
-
-
-
-
-
-

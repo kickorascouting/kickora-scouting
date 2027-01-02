@@ -14,10 +14,10 @@
     [hidden]{display:none!important}
     body{margin:0;min-height:100vh;background:var(--navy);color:var(--text);font:15px/1.5 Arial,sans-serif}
     a{color:var(--lime);text-decoration:none}
-    button,input,select{font:inherit}
+    button,input,select,textarea{font:inherit}
     button{background:var(--lime);color:var(--navy);font-weight:700;border:1px solid transparent;border-radius:7px;padding:12px 17px;cursor:pointer}
     button:disabled{opacity:.55;cursor:not-allowed}
-    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
     .secondary{background:transparent;color:var(--text);border-color:#52617a}
     .quiet{color:var(--muted);font-size:13px}
     .error{color:var(--danger)!important}
@@ -31,7 +31,7 @@
     .auth-box button{width:100%;margin-top:20px}
     label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600}
     .auth-box label{margin-bottom:17px}
-    input,select{width:100%;min-width:0;background:#0b1730;border:1px solid #46546b;border-radius:7px;color:var(--text);padding:11px 12px;font-size:15px;min-height:46px}
+    input,select,textarea{width:100%;min-width:0;background:#0b1730;border:1px solid #46546b;border-radius:7px;color:var(--text);padding:11px 12px;font-size:15px;min-height:46px}
     input:disabled,select:disabled{opacity:.65}
     #authMessage{min-height:22px;text-align:center;overflow-wrap:anywhere}
     .back{display:block;text-align:center;margin-top:22px;font-size:13px}
@@ -55,6 +55,23 @@
     .status-panel h2{margin-bottom:16px}
     .status-panel p{margin:12px 0 0}
     #profileMessage{min-height:22px;overflow-wrap:anywhere}
+    .video-panel{margin-top:18px}
+    .video-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .video-heading p{margin:5px 0 0}
+    .video-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0 4px}
+    .video-item{border:1px solid var(--line);border-radius:8px;padding:15px;background:#101d34;overflow-wrap:anywhere}
+    .video-item h3{margin:0 0 8px;font-size:16px}
+    .video-item p{margin:10px 0;color:var(--muted);font-size:13px;white-space:pre-wrap}
+    .video-item button{margin-top:10px;font-size:13px}
+    .video-notice{margin:16px 0;color:var(--muted);font-size:13px}
+    .video-form{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+    .video-form h3{margin:0 0 8px;font-size:16px}
+    textarea{resize:vertical;min-height:84px}
+    input[type=file]{padding:10px;overflow:hidden}
+    input[type=file]::file-selector-button{border:0;border-radius:4px;padding:7px 10px;margin-right:8px;background:#334760;color:var(--text);font:inherit}
+    .check-label{display:flex;flex-direction:row;align-items:flex-start;gap:8px;line-height:1.55}
+    .check-label input{width:18px;min-height:18px;margin:3px 0 0;flex-shrink:0;accent-color:var(--lime)}
+    #videoMessage{min-height:22px;overflow-wrap:anywhere}
     .footer-note{margin-top:24px;color:var(--muted);font-size:12px}
     @media(max-width:720px){.shell{padding:0 16px 30px}.workspace{grid-template-columns:1fr}.status-panel{grid-row:1}.panel{padding:20px}.page-title{margin-top:22px}}
     @media(max-width:480px){.form-grid{grid-template-columns:1fr;gap:15px}.wide{grid-column:auto}.submit-row button{width:100%}.auth-box{padding:24px}.top-actions button{padding:10px;font-size:13px}header .logo{width:110px}.top-actions a{display:none}}
@@ -137,7 +154,43 @@
           <p class="quiet" id="statusDescription">Complete and submit your profile for internal review.</p>
         </aside>
       </div>
-      <p class="footer-note">KICKORA SCOUTING · Private Player Portal V2.0</p>
+      <section class="panel video-panel" aria-labelledby="videoHeading">
+        <div class="video-heading">
+          <div>
+            <h2 id="videoHeading">Football videos</h2>
+            <p class="quiet">Private video pilot · MP4 · maximum 20 MB per file</p>
+          </div>
+          <button type="button" class="secondary" id="videoRefresh">Refresh videos</button>
+        </div>
+        <p id="videoEligibility" class="video-notice">Complete your football profile to begin.</p>
+        <p class="quiet" id="videoCount" hidden></p>
+        <div class="video-list" id="videoList"></div>
+        <form id="videoForm" class="video-form" hidden>
+          <h3 id="videoFormHeading">Upload football video</h3>
+          <p class="quiet" id="videoFormHint">Use synthetic test footage only. Do not upload real people, personal details or third-party footage.</p>
+          <div class="form-grid">
+            <label for="videoTitle" class="wide">Video title
+              <input id="videoTitle" minlength="2" maxlength="100" type="text" required placeholder="e.g. Kickora synthetic skills test">
+            </label>
+            <label for="videoDescription" class="wide">Description (optional)
+              <textarea id="videoDescription" maxlength="1000" rows="3" placeholder="Describe the synthetic test footage"></textarea>
+            </label>
+            <label for="videoFile" class="wide">MP4 video
+              <input id="videoFile" type="file" accept="video/mp4,.mp4" required>
+            </label>
+            <label for="videoConfirm" class="check-label wide">
+              <input type="checkbox" id="videoConfirm" required>
+              <span>I confirm that this is fictional test footage with no real people or personal data.</span>
+            </label>
+          </div>
+          <div class="submit-row">
+            <button type="submit" id="videoSubmit">UPLOAD FOR REVIEW</button>
+          </div>
+        </form>
+        <p id="videoMessage" role="status" aria-live="polite"></p>
+        <p class="quiet">A video is not visible to verified scouts until an administrator has approved it. An unfinished upload uses one of your three slots; resume that slot instead of creating duplicates.</p>
+      </section>
+      <p class="footer-note">KICKORA SCOUTING · Private Player Portal V8.0</p>
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -147,15 +200,19 @@
     const $ = id => document.getElementById(id);
     const fields = ['fullName','birthDate','nationality','position','foot','club'];
     let accountId = null, revision = 0, busy = false, logoutPending = false;
+    const VIDEO_BUCKET='kickora-pilot-videos', VIDEO_MAX=20000000;
+    let videoEpoch=0, videoPlayerId=null, videoEligible=false, videoBusy=false;
+    let videoLoaded=false, videoRows=[], videoRetry=null;
     function message(id,text,kind=''){
       $(id).textContent=text;
       $(id).className=kind;
     }
     function lockForm(value){
       busy=value;
-      fields.forEach(id=>$(id).disabled=value);
-      $('saveButton').disabled=value;
-      $('refreshButton').disabled=value;
+      fields.forEach(id=>$(id).disabled=value||videoBusy);
+      $('saveButton').disabled=value||videoBusy;
+      $('refreshButton').disabled=value||videoBusy;
+      syncVideoControls();
     }
     function clearPortal(){
       accountId=null;busy=false;
@@ -164,7 +221,7 @@
       $('profileStatus').textContent='Not created';
       $('profileStatus').className='status none';
       $('statusDescription').textContent='Complete and submit your profile for internal review.';
-      message('profileMessage','');lockForm(true);
+      resetVideos();message('profileMessage','');lockForm(true);
     }
     function showLogin(text='',kind=''){
       revision++;clearPortal();
@@ -186,6 +243,7 @@
       $('foot').value=row?.preferred_foot||'';
       $('club').value=row?.current_club||'';
       $('welcome').textContent=row?.full_name?'Welcome, '+row.full_name:'Create your football profile';
+      configureVideoProfile(row);
       const status=$('profileStatus');
       if(!row){
         status.textContent='Not created';status.className='status none';
@@ -200,7 +258,7 @@
     }
     async function readOwnProfile(id){
       const {data,error}=await kickoraSupabase.from('players')
-        .select('full_name,date_of_birth,nationality,position,preferred_foot,current_club,approved')
+        .select('id,full_name,date_of_birth,nationality,position,preferred_foot,current_club,approved')
         .eq('user_id',id).maybeSingle();
       if(error)throw error;
       return data;
@@ -225,7 +283,7 @@
         accountId=id;paintProfile(row);
         $('authWrap').hidden=true;$('playerPortal').hidden=false;
         message('profileMessage','Profile loaded.','success');
-        lockForm(false);
+        lockForm(false);void refreshVideoList();
       }catch{
         if(token===revision)showSwitch('Unable to load your profile. Check your connection and sign in again.');
       }
@@ -266,14 +324,14 @@
     $('logoutButton').addEventListener('click',logout);
     $('switchAccount').addEventListener('click',logout);
     $('refreshButton').addEventListener('click',async ()=>{
-      if(!accountId||busy)return;
+      if(!accountId||busy||videoBusy)return;
       if(!window.confirm('Refresh your profile? Unsaved changes will be discarded.'))return;
       lockForm(true);message('profileMessage','Refreshing…');
       await verifyAndLoad();
     });
     $('profileForm').addEventListener('submit',async e=>{
       e.preventDefault();
-      if(!accountId||busy)return;
+      if(!accountId||busy||videoBusy)return;
       const payload={
         p_full_name:$('fullName').value.trim(),
         p_date_of_birth:$('birthDate').value,
@@ -308,17 +366,254 @@
         if(!row)throw new Error('Profile not found after save');
         paintProfile(row);
         message('profileMessage','Profile saved and submitted for review.','success');
+        void refreshVideoList(true);
       }catch{
         if(token===revision)message('profileMessage',saved
           ?'Save confirmed. Refresh to reload your profile.'
           :'Save not confirmed. Refresh before trying again.','error');
       }finally{if(token===revision&&accountId)lockForm(false);}
     });
+    function videoIdentity(){
+      return {epoch:videoEpoch,revision,account:accountId,player:videoPlayerId};
+    }
+    function videoCurrent(ctx){
+      return !!ctx.account&&ctx.epoch===videoEpoch&&ctx.revision===revision&&
+        ctx.account===accountId&&ctx.player===videoPlayerId;
+    }
+    function isVideoEligible(row){
+      if(row?.approved!==true||!row?.id||!/^\d{4}-\d{2}-\d{2}$/.test(row.date_of_birth||''))return false;
+      const birth=new Date(row.date_of_birth+'T00:00:00Z'), now=new Date();
+      if(!Number.isFinite(birth.getTime()))return false;
+      let age=now.getUTCFullYear()-birth.getUTCFullYear();
+      if(now.getUTCMonth()<birth.getUTCMonth()||
+         (now.getUTCMonth()===birth.getUTCMonth()&&now.getUTCDate()<birth.getUTCDate()))age--;
+      return age>=18&&age<=21;
+    }
+    function resetVideos(){
+      videoEpoch++;videoPlayerId=null;videoEligible=false;videoBusy=false;
+      videoLoaded=false;videoRows=[];videoRetry=null;
+      $('videoForm').reset();$('videoList').replaceChildren();message('videoMessage','');
+      syncVideoControls();
+    }
+    function configureVideoProfile(row){
+      resetVideos();
+      videoPlayerId=row?.id||null;
+      videoEligible=isVideoEligible(row);
+      syncVideoControls();
+    }
+    function syncVideoControls(){
+      const retry=videoRows.find(r=>r.id===videoRetry&&r.upload_ready!==true);
+      const incomplete=videoRows.some(r=>r.upload_ready!==true);
+      const allowed=!!accountId&&!!videoPlayerId&&videoEligible&&videoLoaded;
+      const canShow=allowed&&(!!retry||(!incomplete&&videoRows.length<3));
+      const locked=busy||videoBusy;
+      $('videoForm').hidden=!canShow;
+      $('videoCount').hidden=!videoLoaded;
+      $('videoCount').textContent=videoRows.length+' of 3 video slots used';
+      $('videoRefresh').disabled=locked||!videoPlayerId;
+      $('videoTitle').disabled=locked||!!retry;
+      $('videoDescription').disabled=locked||!!retry;
+      $('videoFile').disabled=locked;
+      $('videoFile').required=!retry;
+      $('videoConfirm').disabled=locked;
+      $('videoSubmit').disabled=locked||!canShow;
+      $('videoFormHeading').textContent=retry?'Resume unfinished upload':'Upload football video';
+      $('videoSubmit').textContent=videoBusy?'WORKING…':retry?'RESUME / CHECK UPLOAD':'UPLOAD FOR REVIEW';
+      $('videoFormHint').textContent=retry
+        ?'If the previous upload succeeded, you can check it without selecting a file. Otherwise choose a synthetic MP4 again.'
+        :'Use synthetic test footage only. Do not upload real people, personal details or third-party footage.';
+      $('videoEligibility').textContent=!videoPlayerId
+        ?'Complete and submit your football profile to begin.'
+        :!videoEligible?'An approved 18–21 pilot profile is required for video uploads.'
+        :!videoLoaded?'Load your video slots before uploading.'
+        :incomplete&&!retry?'Resume an unfinished upload below before creating another slot.'
+        :videoRows.length>=3&&!retry?'All three pilot video slots are reserved.'
+        :'Your videos require administrator review before verified scouts can access them.';
+      for(const b of $('videoList').querySelectorAll('button'))b.disabled=locked||!allowed;
+    }
+    function videoSetBusy(value){
+      videoBusy=value;lockForm(busy);
+    }
+    function selectVideoRetry(row){
+      if(!videoEligible||!videoLoaded||videoBusy||busy)return;
+      videoRetry=row.id;
+      $('videoForm').reset();
+      $('videoTitle').value=row.title||'';
+      $('videoDescription').value=row.description||'';
+      syncVideoControls();
+      $('videoFormHeading').scrollIntoView?.({block:'nearest'});
+      message('videoMessage','Resume this existing slot; no new slot will be reserved.');
+    }
+    function renderVideoRows(){
+      const list=$('videoList');list.replaceChildren();
+      for(const row of videoRows){
+        const card=document.createElement('article');card.className='video-item';
+        const title=document.createElement('h3');title.textContent=row.title||'Untitled video';
+        const badge=document.createElement('span');
+        badge.className='status'+(row.upload_ready!==true?' none':row.approved===true?' approved':'');
+        badge.textContent=row.upload_ready!==true?'Upload incomplete':row.approved===true?'Approved':'Awaiting review';
+        card.append(title,badge);
+        if(row.description){
+          const desc=document.createElement('p');desc.textContent=row.description;card.append(desc);
+        }
+        if(row.upload_ready!==true){
+          const button=document.createElement('button');button.type='button';
+          button.className='secondary';button.textContent='Resume upload';
+          button.addEventListener('click',()=>selectVideoRetry(row));card.append(button);
+        }
+        list.append(card);
+      }
+      if(!videoRows.length&&videoLoaded){
+        const p=document.createElement('p');p.className='quiet';p.textContent='No videos submitted yet.';list.append(p);
+      }
+      syncVideoControls();
+    }
+    async function checkVideoAccount(ctx){
+      const auth=await kickoraSupabase.auth.getUser();
+      if(!videoCurrent(ctx))return false;
+      if(auth.error||auth.data?.user?.id!==ctx.account){
+        showSwitch('Session changed. Sign out and sign in again.');return false;
+      }
+      const row=await readOwnProfile(ctx.account);
+      if(!videoCurrent(ctx))return false;
+      if(row?.id!==ctx.player){
+        showSwitch('Player profile changed. Please sign in again.');return false;
+      }
+      videoEligible=isVideoEligible(row);
+      syncVideoControls();
+      return true;
+    }
+    async function fetchVideoRows(ctx){
+      const result=await kickoraSupabase.from('player_videos')
+        .select('id,title,description,video_url,upload_ready,approved,created_at')
+        .eq('player_id',ctx.player).order('created_at',{ascending:false}).limit(3);
+      if(!videoCurrent(ctx))return false;
+      if(result.error)throw result.error;
+      if(!Array.isArray(result.data))throw new Error('Invalid video list');
+      videoRows=result.data;
+      videoLoaded=true;
+      if(!videoRows.some(r=>r.id===videoRetry&&r.upload_ready!==true)){
+        if(videoRetry)$('videoForm').reset();
+        videoRetry=null;
+      }
+      renderVideoRows();
+      return true;
+    }
+    async function refreshVideoList(fromProfileSave=false){
+      if(!accountId||!videoPlayerId||videoBusy||(busy&&!fromProfileSave))return;
+      const ctx=videoIdentity();
+      videoSetBusy(true);videoLoaded=false;syncVideoControls();
+      message('videoMessage','Loading videos…');
+      try{
+        if(!await checkVideoAccount(ctx))return;
+        if(!await fetchVideoRows(ctx))return;
+        message('videoMessage','');
+      }catch{
+        if(videoCurrent(ctx)){
+          videoLoaded=false;videoRows=[];videoRetry=null;
+          $('videoForm').reset();renderVideoRows();
+          message('videoMessage','Unable to load videos. Refresh before uploading.','error');
+        }
+      }finally{if(videoCurrent(ctx))videoSetBusy(false);}
+    }
+    $('videoRefresh').addEventListener('click',()=>void refreshVideoList());
+    function validVideoPath(id,path){
+      return typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)&&path===id+'.mp4';
+    }
+    $('videoForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!accountId||busy||videoBusy||!videoEligible||!videoLoaded||$('videoForm').hidden)return;
+      const retry=videoRows.find(r=>r.id===videoRetry&&r.upload_ready!==true);
+      if(!retry&&(videoRows.length>=3||videoRows.some(r=>r.upload_ready!==true)))return;
+      const file=$('videoFile').files?.[0];
+      if((!retry&&!file)||(file&&(!/\.mp4$/i.test(file.name)||
+          (file.type&&file.type!=='video/mp4')||file.size<1||file.size>VIDEO_MAX))){
+        message('videoMessage','Choose an MP4 file of no more than 20 MB.','error');return;
+      }
+      if(!$('videoConfirm').checked){
+        message('videoMessage','Confirm that the footage is fictional and contains no real people.','error');return;
+      }
+      const title=$('videoTitle').value.trim(), description=$('videoDescription').value.trim();
+      if(!retry&&(title.length<2||title.length>100||description.length>1000)){
+        message('videoMessage','Check the title and description.','error');return;
+      }
+      const ctx=videoIdentity();
+      videoSetBusy(true);
+      let submitted=false, problem='Upload not confirmed. Refresh the list and resume the existing slot if one was created.';
+      try{
+        message('videoMessage','Checking player access…');
+        if(!await checkVideoAccount(ctx))return;
+        if(!videoEligible){problem='Your profile must be approved before uploading.';throw new Error(problem);}
+        let id=retry?.id,path=retry?.video_url;
+        if(!retry){
+          message('videoMessage','Reserving a video slot…');
+          const result=await kickoraSupabase.rpc('kickora_video_reserve',{
+            p_title:title,p_description:description
+          });
+          if(!videoCurrent(ctx))return;
+          if(result.error||!Array.isArray(result.data)||result.data.length!==1)
+            throw new Error('Reservation not confirmed');
+          id=result.data[0].video_id;path=result.data[0].object_path;
+        }
+        if(!validVideoPath(id,path))throw new Error('Invalid reserved path');
+        if(retry){
+          message('videoMessage','Checking the existing upload…');
+          const check=await kickoraSupabase.rpc('kickora_video_finish',{p_video_id:id});
+          if(!videoCurrent(ctx))return;
+          if(!check.error&&check.data===true)submitted=true;
+          else if(check.error&&!String(check.error.message||'').includes('MP4 upload not found or invalid'))
+            throw new Error('Could not check the existing upload');
+        }
+        if(!submitted){
+          if(!file){
+            problem='No completed file was found. Resume this slot and select your synthetic MP4.';
+            throw new Error(problem);
+          }
+          message('videoMessage','Uploading MP4… Keep this page open.');
+          // Standard authenticated upload only: never overwrite and never sign a URL.
+          const upload=await kickoraSupabase.storage.from(VIDEO_BUCKET).upload(path,file,{
+            contentType:'video/mp4',cacheControl:'0',upsert:false
+          });
+          if(!videoCurrent(ctx))return;
+          message('videoMessage','Checking upload and submitting for review…');
+          const finish=await kickoraSupabase.rpc('kickora_video_finish',{p_video_id:id});
+          if(!videoCurrent(ctx))return;
+          if(finish.error||finish.data!==true){
+            problem=upload.error
+              ?'Upload was not completed. Resume the same slot and retry with a small MP4.'
+              :'File uploaded, but review submission was not confirmed. Resume the same slot to check it.';
+            throw new Error(problem);
+          }
+          submitted=true;
+        }
+      }catch{
+        // Never reserve another slot automatically after an uncertain result.
+      }finally{
+        if(videoCurrent(ctx)){
+          $('videoForm').reset();videoRetry=null;videoLoaded=false;syncVideoControls();
+          try{
+            await fetchVideoRows(ctx);
+            if(videoCurrent(ctx))message('videoMessage',submitted
+              ?'Video saved and submitted for administrator review.'
+              :problem,submitted?'success':'error');
+          }catch{
+            if(videoCurrent(ctx)){
+              videoLoaded=false;videoRows=[];renderVideoRows();
+              message('videoMessage',submitted?'Video submitted. Refresh the list to see its status.'
+                :'Upload status is uncertain. Refresh videos before trying again.','error');
+            }
+          }finally{if(videoCurrent(ctx))videoSetBusy(false);}
+        }
+      }
+    });
+
     async function initialize(){
       try{
         if(typeof kickoraSupabase==='undefined')throw new Error('SDK unavailable');
-        kickoraSupabase.auth.onAuthStateChange(event=>{
+        kickoraSupabase.auth.onAuthStateChange((event,session)=>{
           if(event==='SIGNED_OUT'&&!logoutPending)showLogin('Session ended. Please sign in again.');
+          else if(accountId&&session?.user?.id&&session.user.id!==accountId)
+            showSwitch('Your account changed. Please sign out and sign in again.');
         });
         const token=revision;
         const {data,error}=await kickoraSupabase.auth.getSession();

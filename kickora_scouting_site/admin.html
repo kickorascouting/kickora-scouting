@@ -81,6 +81,16 @@
     .pending-line:last-child{border-bottom:0}
     .pending-line strong{color:var(--lime);font-size:19px}
     .pending-line button{padding:7px 12px;font-size:12px}
+    .review-panel{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+    .review-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .review-head h3{margin:0;font-size:19px}
+    .review-meta{white-space:pre-wrap;overflow-wrap:anywhere}
+    .review-video{display:block;width:100%;max-width:760px;max-height:66vh;aspect-ratio:16/9;object-fit:contain;background:#070e1c;border-radius:8px;margin:12px 0}
+    .review-check{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin:15px 0}
+    .review-check input{width:18px;height:18px;flex-shrink:0;accent-color:var(--lime);padding:0;margin:3px 0 0}
+    .video-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .status.incomplete{background:#26354d;color:var(--muted)}
+    #reviewMessage{min-height:20px}
     .footer-note{margin-top:22px;color:var(--muted);font-size:12px}
     @media(max-width:900px){.workspace{grid-template-columns:1fr;gap:16px}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .quiet{display:none}.nav-button{width:auto;padding:9px 11px;font-size:13px;border-color:var(--line)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:600px){.admin-shell{padding:0 14px 24px}.topbar{gap:8px}.topbar .logo{width:108px}.top-actions{justify-content:end;gap:7px}.top-actions a{display:none}.top-actions button{padding:8px;font-size:12px}.workspace{margin-top:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:12px;min-height:104px}.metric strong{font-size:28px}.panel{padding:12px}.login-box{padding:24px}.tools label{width:100%}.tools input{width:100%}.pagination{justify-content:start}th,td{padding:11px}}
@@ -139,12 +149,12 @@
             <button type="button" class="metric" data-view="players"><span>Players</span><strong id="count-players">—</strong><small>Football profiles</small></button>
             <button type="button" class="metric" data-view="academies"><span>Academies</span><strong id="count-academies">—</strong><small>Football organizations</small></button>
             <button type="button" class="metric" data-view="scouts"><span>Scouts</span><strong id="count-scouts">—</strong><small>Scouting profiles</small></button>
-            <button type="button" class="metric" data-view="player_videos"><span>Player videos</span><strong id="count-player_videos">—</strong><small>Video metadata</small></button>
+            <button type="button" class="metric" data-view="player_videos"><span>Player videos</span><strong id="count-player_videos">—</strong><small>Video records and upload slots</small></button>
             <button type="button" class="metric" data-view="guardian_consents"><span>Guardian consents</span><strong id="count-guardian_consents">—</strong><small>Consent records</small></button>
           </div>
           <section class="panel">
             <h2>Review queue</h2>
-            <p class="quiet">Records not yet approved or verified.</p>
+            <p class="quiet">Records awaiting administrator review or verification.</p>
             <div class="pending-line"><span>Player profiles</span><strong id="pending-players">—</strong><button type="button" class="secondary" data-view="players" data-pending="true">Review</button></div>
             <div class="pending-line"><span>Academies</span><strong id="pending-academies">—</strong><button type="button" class="secondary" data-view="academies" data-pending="true">Review</button></div>
             <div class="pending-line"><span>Scouts</span><strong id="pending-scouts">—</strong><button type="button" class="secondary" data-view="scouts" data-pending="true">Review</button></div>
@@ -172,8 +182,28 @@
             <button class="secondary" id="previousPage" type="button">Previous</button>
             <button class="secondary" id="nextPage" type="button">Next</button>
           </div>
+          <section class="review-panel" id="videoReview" aria-labelledby="reviewTitle" hidden>
+            <div class="review-head">
+              <div>
+                <h3 id="reviewTitle" tabindex="-1">Video review</h3>
+                <p id="reviewDescription" class="quiet review-meta"></p>
+              </div>
+              <button type="button" class="secondary" id="closeReview">Close video</button>
+            </div>
+            <p id="reviewMessage" class="quiet" role="status" aria-live="polite"></p>
+            <video id="reviewVideo" class="review-video" controls playsinline preload="metadata"
+                   controlslist="nodownload" disablepictureinpicture disableremoteplayback hidden></video>
+            <div id="reviewApproval" hidden>
+              <p class="quiet">Play the complete test video before approval. Nothing is published publicly.</p>
+              <label class="review-check" for="reviewConfirm">
+                <input id="reviewConfirm" type="checkbox" disabled>
+                <span>I have reviewed this fictional video and confirmed it contains no real people or personal data.</span>
+              </label>
+              <button id="reviewApprove" type="button" disabled>APPROVE VIDEO</button>
+            </div>
+          </section>
         </section>
-        <p class="footer-note">KICKORA SCOUTING · Admin Control Center V2.0</p>
+        <p class="footer-note">KICKORA SCOUTING · Admin Control Center V8.0</p>
       </main>
     </div>
   </div>
@@ -183,6 +213,7 @@
     'use strict';
     const $ = id => document.getElementById(id);
     const PAGE_SIZE = 15;
+    const VIDEO_BUCKET='kickora-pilot-videos', VIDEO_MAX=20000000;
     const dateText = value => {
       if (!value) return '—';
       const date = new Date(value);
@@ -203,15 +234,16 @@
       players: {title:'Players',fields:'id,full_name,date_of_birth,nationality,position,current_club,approved,created_at',columns:[['Player','full_name'],['Age group',r=>ageGroup(r.date_of_birth)],['Nationality','nationality'],['Position','position'],['Club','current_club']],flag:'approved',target:'player',note:'Internal review only. Approval is limited to adult test profiles; minor or unknown-age profiles cannot be approved here.'},
       academies: {title:'Academies',fields:'id,name,country,city,verified,created_at',columns:[['Academy','name'],['Country','country'],['City','city'],['Created',r=>dateText(r.created_at)]],flag:'verified',target:'academy',note:'Mark fictional test academy records as verified or undo a verification.'},
       scouts: {title:'Scouts',fields:'id,organization,country,verified,created_at',columns:[['Organization','organization'],['Country','country'],['Created',r=>dateText(r.created_at)]],flag:'verified',target:'scout',note:'Mark fictional test scout records as verified or undo a verification. Clubs do not yet have a separate management table.'},
-      player_videos: {title:'Player videos',fields:'id,player_id,title,approved,created_at',columns:[['Title','title'],['Player reference','player_id'],['Created',r=>dateText(r.created_at)]],flag:'approved',target:'video',note:'Video metadata only. New approvals and video playback are disabled until storage, review and safeguarding are implemented.'},
+      player_videos: {title:'Player videos',fields:'id,player_id,title,description,video_url,upload_ready,approved,created_at',columns:[['Title','title'],['Player reference','player_id'],['Created',r=>dateText(r.created_at)]],flag:'approved',target:'video',note:'Private fictional footage only. Open and review a completed upload before approving it for verified pilot scouts. Approval can be revoked.'},
       guardian_consents: {title:'Guardian consents',fields:'id,player_id,consent_given,consent_date,consent_version,verified',columns:[['Player reference','player_id'],['Consent recorded',r=>r.consent_given?'Yes':'No'],['Recorded date',r=>dateText(r.consent_date)],['Version','consent_version']],flag:'verified',target:'consent',note:'Limited consent metadata only. Guardian contact information is not retrieved. New verifications are disabled until a documented guardian verification process is implemented.'}
     };
     const tables=Object.keys(configs);
     const state={adminId:null,view:'overview',page:0,filter:'all',rows:[],total:0,serial:0,authEpoch:0,busy:false,mutating:false,loggingOut:false};
+    let reviewEpoch=0,reviewRow=null,reviewUrl=null,reviewController=null,reviewEnded=false;
     function loginMessage(text,kind=''){$('loginMessage').textContent=text;$('loginMessage').className=kind;}
     function dashboardMessage(text,kind=''){$('dashboardMessage').textContent=text;$('dashboardMessage').className=kind;}
     function resetDashboard(){
-      state.adminId=null;state.serial++;state.authEpoch++;state.rows=[];state.total=0;state.page=0;state.view='overview';state.filter='all';state.busy=false;state.mutating=false;
+      closeVideoReview();state.adminId=null;state.serial++;state.authEpoch++;state.rows=[];state.total=0;state.page=0;state.view='overview';state.filter='all';state.busy=false;state.mutating=false;
       $('dashboard').hidden=true;$('loginWrap').hidden=false;$('loginForm').hidden=false;
       $('welcome').textContent='Welcome';$('tableBody').replaceChildren();$('tableHead').replaceChildren();$('records').hidden=true;$('overview').hidden=false;$('recordSearch').value='';$('emptyState').hidden=true;$('pageInfo').textContent='';
       $('loginForm').reset();$('loginButton').disabled=false;$('refreshButton').disabled=false;dashboardMessage('');
@@ -274,7 +306,7 @@
     });
     function setView(view,pending=false){
       if(!state.adminId || state.loggingOut || state.mutating || (view!=='overview'&&!configs[view])) return;
-      state.view=view;state.page=0;state.filter=pending?'pending':'all';state.rows=[];state.total=0;$('recordSearch').value='';
+      closeVideoReview();state.view=view;state.page=0;state.filter=pending?'pending':'all';state.rows=[];state.total=0;$('recordSearch').value='';
       document.querySelectorAll('#adminNav button').forEach(b=>b.setAttribute('aria-current',b.dataset.view===view?'page':'false'));
       $('overview').hidden=view!=='overview';$('records').hidden=view==='overview';
       if(view!=='overview'){
@@ -285,17 +317,19 @@
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view,button.dataset.pending==='true')));
     $('refreshButton').addEventListener('click',refresh);
     $('statusFilter').addEventListener('change',()=>{state.filter=$('statusFilter').value;state.page=0;$('recordSearch').value='';refresh();});
-    $('recordSearch').addEventListener('input',renderRows);
+    $('recordSearch').addEventListener('input',()=>{closeVideoReview();renderRows();});
     $('previousPage').addEventListener('click',()=>{if(state.page>0&&!state.busy){state.page--;$('recordSearch').value='';refresh();}});
     $('nextPage').addEventListener('click',()=>{if((state.page+1)*PAGE_SIZE<state.total&&!state.busy){state.page++;$('recordSearch').value='';refresh();}});
     function setBusy(busy){
       state.busy=busy;$('refreshButton').disabled=busy||state.mutating;$('statusFilter').disabled=busy||state.mutating;
       $('previousPage').disabled=busy||state.mutating||state.page===0;
       $('nextPage').disabled=busy||state.mutating||(state.page+1)*PAGE_SIZE>=state.total;
+      syncReviewApproval();
     }
     async function getCount(table,flag){
       let query=kickoraSupabase.from(table).select('id',{count:'exact',head:true});
       if(flag)query=query.eq(flag,false);
+      if(table==='player_videos'&&flag)query=query.eq('upload_ready',true);
       const {count,error}=await query;
       if(error||typeof count!=='number') return null;
       return count;
@@ -322,6 +356,7 @@
       $('emptyState').hidden=false;$('emptyState').textContent='Loading records…';
       let query=kickoraSupabase.from(state.view).select(config.fields,{count:'exact'});
       if(config.flag&&state.filter!=='all')query=query.eq(config.flag,state.filter==='approved');
+      if(state.view==='player_videos'&&state.filter==='pending')query=query.eq('upload_ready',true);
       const {data,error,count}=await query.order('id',{ascending:true}).range(start,start+PAGE_SIZE-1);
       if(serial!==state.serial||!state.adminId)return;
       if(error||!Array.isArray(data)||typeof count!=='number'){
@@ -333,7 +368,7 @@
     }
     async function refresh(){
       if(!state.adminId||state.loggingOut||state.mutating)return;
-      const serial=++state.serial;setBusy(true);dashboardMessage('Connecting to Supabase…');
+      closeVideoReview();const serial=++state.serial;setBusy(true);dashboardMessage('Connecting to Supabase…');
       if(state.view!=='overview'){state.rows=[];state.total=0;renderRows();$('emptyState').hidden=false;$('emptyState').textContent='Loading records…';}
       else tables.forEach(t=>{$('count-'+t).textContent='—';const p=$('pending-'+t);if(p)p.textContent='—';});
       try{
@@ -347,6 +382,7 @@
     function addCell(tr,tag,text){const cell=document.createElement(tag);cell.textContent=text;tr.append(cell);return cell;}
     function canApprove(config,row){
       if(config.target==='player')return ageGroup(row.date_of_birth)==='18+';
+      if(config.target==='video')return reviewCanApprove(row);
       return config.target==='academy'||config.target==='scout';
     }
     function renderRows(){
@@ -363,9 +399,24 @@
         config.columns.forEach(([,key])=>addCell(tr,'td',cellText(row,key)));
         if(config.flag){
           const positive=row[config.flag]===true;
-          const statusCell=addCell(tr,'td','');const badge=document.createElement('span');badge.className='status'+(positive?'':' pending');badge.textContent=positive?(config.flag==='approved'?'Approved':'Verified'):'Awaiting review';statusCell.append(badge);
+          const statusCell=addCell(tr,'td','');const badge=document.createElement('span');badge.className='status'+(positive?'':' pending');badge.textContent=positive?(config.flag==='approved'?'Approved':'Verified'):'Awaiting review';
+          if(config.target==='video'&&row.upload_ready!==true){badge.textContent='Upload incomplete';badge.className='status incomplete';}
+          statusCell.append(badge);
           const action=addCell(tr,'td','');
-          if(positive||canApprove(config,row)){
+          if(config.target==='video'){
+            const actions=document.createElement('div');actions.className='video-actions';
+            if(row.upload_ready===true&&validReviewPath(row)){
+              const open=document.createElement('button');open.type='button';open.className='small-action secondary';
+              open.textContent=positive?'View video':'Review video';open.disabled=state.mutating;
+              open.addEventListener('click',()=>void openVideoReview(row));actions.append(open);
+            }else if(!positive){actions.textContent='Upload incomplete';actions.className='quiet';}
+            if(positive){
+              const revoke=document.createElement('button');revoke.type='button';revoke.className='small-action secondary';
+              revoke.textContent='Revoke';revoke.disabled=state.mutating;
+              revoke.addEventListener('click',()=>void moderate(config,row,false));actions.append(revoke);
+            }
+            action.append(actions);
+          }else if(positive||canApprove(config,row)){
             const button=document.createElement('button');button.type='button';button.className='small-action '+(positive?'secondary':'');button.textContent=positive?'Revoke':(config.flag==='approved'?'Approve':'Verify');button.disabled=state.mutating;button.addEventListener('click',()=>moderate(config,row,!positive));action.append(button);
           }else{action.textContent='Not enabled in pilot';action.className='quiet';}
         }
@@ -387,20 +438,128 @@
       let saved=false;
       try{
         if(!await ensureAdmin()||epoch!==state.authEpoch)return;
-        const {error}=await kickoraSupabase.rpc('kickora_moderate',{target_type:config.target,target_id:row.id,decision});
-        if(error)throw error;
+        if(config.target==='video'){
+          if(decision&&!reviewCanApprove(row))throw new Error('Review no longer active');
+          const result=await kickoraSupabase.rpc('kickora_video_moderate',{p_video_id:row.id,p_decision:decision});
+          if(result.error||result.data!==decision)throw result.error||new Error('Decision not confirmed');
+        }else{
+          const {error}=await kickoraSupabase.rpc('kickora_moderate',{target_type:config.target,target_id:row.id,decision});
+          if(error)throw error;
+        }
         saved=true;
       }catch{
-        if(epoch===state.authEpoch)dashboardMessage('Decision could not be confirmed. Refresh before retrying.','error');
+        if(epoch===state.authEpoch){closeVideoReview();dashboardMessage('Decision could not be confirmed. Refresh before retrying.','error');}
       }finally{
         if(epoch===state.authEpoch&&state.adminId){state.mutating=false;setBusy(false);renderRows();if(saved){await refresh();if(epoch===state.authEpoch&&state.adminId&&!$('dashboardMessage').classList.contains('error'))dashboardMessage('Decision saved.','success');}}
       }
     }
+    function validReviewPath(row){
+      return typeof row?.id==='string'&&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(row.id)&&
+        row.video_url===row.id+'.mp4';
+    }
+    function reviewMessage(text,kind=''){
+      $('reviewMessage').textContent=text;$('reviewMessage').className='quiet '+kind;
+    }
+    function reviewCanApprove(row){
+      return !!row&&!!state.adminId&&state.view==='player_videos'&&!state.loggingOut&&
+        reviewRow?.id===row.id&&row.upload_ready===true&&row.approved!==true&&validReviewPath(row)&&
+        !!reviewUrl&&reviewEnded&&$('reviewConfirm').checked;
+    }
+    function syncReviewApproval(){
+      $('reviewConfirm').disabled=!reviewUrl||!reviewEnded||state.busy||state.mutating;
+      $('reviewApprove').disabled=state.busy||state.mutating||!reviewCanApprove(reviewRow);
+    }
+    function releaseReviewMedia(){
+      const player=$('reviewVideo');
+      player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+      if(reviewUrl){URL.revokeObjectURL(reviewUrl);reviewUrl=null;}
+      reviewEnded=false;$('reviewConfirm').checked=false;syncReviewApproval();
+    }
+    function closeVideoReview(){
+      reviewEpoch++;
+      if(reviewController){reviewController.abort();reviewController=null;}
+      reviewRow=null;
+      releaseReviewMedia();
+      $('videoReview').hidden=true;$('reviewApproval').hidden=true;
+      $('reviewTitle').textContent='Video review';$('reviewDescription').textContent='';
+      reviewMessage('');
+    }
+    function reviewCurrent(token,epoch,serial,id){
+      return token===reviewEpoch&&epoch===state.authEpoch&&serial===state.serial&&
+        state.view==='player_videos'&&!!state.adminId&&!state.loggingOut&&reviewRow?.id===id;
+    }
+    async function openVideoReview(row){
+      if(state.view!=='player_videos'||!state.adminId||state.busy||state.mutating||
+         state.loggingOut||row.upload_ready!==true||!validReviewPath(row))return;
+      closeVideoReview();
+      reviewRow=row;
+      const token=reviewEpoch,epoch=state.authEpoch,serial=state.serial,id=row.id;
+      const controller=new AbortController();reviewController=controller;
+      $('reviewTitle').textContent=row.title||'Video review';
+      $('reviewDescription').textContent=row.description||'';
+      $('videoReview').hidden=false;
+      $('reviewApproval').hidden=true;reviewMessage('Verifying administrator access…');
+      $('videoReview').scrollIntoView?.({block:'nearest'});
+      $('reviewTitle').focus?.({preventScroll:true});
+      try{
+        if(!await ensureAdmin()||!reviewCurrent(token,epoch,serial,id))return;
+        reviewMessage('Loading private MP4…');
+        // Private authenticated GET; no public URL, no signed URL, no cache.
+        const {data,error}=await kickoraSupabase.storage.from(VIDEO_BUCKET)
+          .download(row.video_url,{}, {cache:'no-store',signal:controller.signal});
+        if(!reviewCurrent(token,epoch,serial,id))return;
+        if(error||!data||typeof data.size!=='number'||data.size<1||data.size>VIDEO_MAX||
+           (data.type&&data.type!=='video/mp4'))
+          throw error||new Error('Invalid video response');
+        if(!await ensureAdmin()||!reviewCurrent(token,epoch,serial,id))return;
+        reviewUrl=URL.createObjectURL(data);
+        const player=$('reviewVideo');
+        player.hidden=false;player.src=reviewUrl;player.load();
+        $('reviewApproval').hidden=row.approved===true;
+        reviewMessage(row.approved===true?'Approved private test video.':'Play the video to enable the review confirmation.','success');
+        syncReviewApproval();
+      }catch{
+        if(reviewCurrent(token,epoch,serial,id)){
+          releaseReviewMedia();$('reviewApproval').hidden=true;
+          reviewMessage('Unable to load the private video. Close and reopen the review.','error');
+        }
+      }finally{
+        if(reviewController===controller)reviewController=null;
+      }
+    }
+    $('closeReview').addEventListener('click',closeVideoReview);
+    $('reviewVideo').addEventListener('ended',()=>{
+      if(reviewRow&&reviewUrl&&$('reviewVideo').ended){
+        reviewEnded=true;
+        if(reviewRow.approved!==true)reviewMessage('Playback ended. Confirm that you reviewed the fictional footage.','success');
+        syncReviewApproval();
+      }
+    });
+    $('reviewVideo').addEventListener('error',()=>{
+      if(reviewRow&&reviewUrl){
+        releaseReviewMedia();$('reviewApproval').hidden=true;
+        reviewMessage('This video could not be played. Do not approve it.','error');
+      }
+    });
+    $('reviewConfirm').addEventListener('change',syncReviewApproval);
+    $('reviewApprove').addEventListener('click',()=>{
+      if(reviewCanApprove(reviewRow))void moderate(configs.player_videos,reviewRow,true);
+    });
+    // Do not keep a private Blob URL across navigation, logout or backgrounding.
+    window.addEventListener('pagehide',closeVideoReview);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='hidden')closeVideoReview();
+    });
+
     async function initialize(){
       try{
         if(typeof kickoraSupabase==='undefined')throw new Error('SDK unavailable');
-        kickoraSupabase.auth.onAuthStateChange((event)=>{
+        kickoraSupabase.auth.onAuthStateChange((event,session)=>{
           if(event==='SIGNED_OUT'&&!state.loggingOut){resetDashboard();loginMessage('Session ended. Please sign in again.');}
+          else if(state.adminId&&session?.user?.id&&session.user.id!==state.adminId){
+            resetDashboard();loginMessage('Your account changed. Please sign in again.','error');
+          }
         });
         const {data,error}=await kickoraSupabase.auth.getSession();
         if(error)throw error;
@@ -412,6 +571,3 @@
   </script>
 </body>
 </html>
-
-
-

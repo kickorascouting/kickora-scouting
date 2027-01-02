@@ -203,7 +203,7 @@
             </div>
           </section>
         </section>
-        <p class="footer-note">KICKORA SCOUTING · Admin Control Center V8.0</p>
+        <p class="footer-note">KICKORA SCOUTING · Admin Control Center V8.1</p>
       </main>
     </div>
   </div>
@@ -214,6 +214,8 @@
     const $ = id => document.getElementById(id);
     const PAGE_SIZE = 15;
     const VIDEO_BUCKET='kickora-pilot-videos', VIDEO_MAX=20000000;
+    const VIDEO_STORAGE_ENDPOINT='https://aslfdijpqjvlkdckfchy.supabase.co/storage/v1/object/authenticated';
+    const VIDEO_PUBLISHABLE_KEY='sb_publishable_kiNYaN5VDbf1RTDOHYGhOw_MWoxQl1z';
     const dateText = value => {
       if (!value) return '—';
       const date = new Date(value);
@@ -505,13 +507,37 @@
       try{
         if(!await ensureAdmin()||!reviewCurrent(token,epoch,serial,id))return;
         reviewMessage('Loading private MP4…');
-        // Private authenticated GET; no public URL, no signed URL, no cache.
-        const {data,error}=await kickoraSupabase.storage.from(VIDEO_BUCKET)
-          .download(row.video_url,{}, {cache:'no-store',signal:controller.signal});
+        // Explicit authenticated Storage endpoint. The existing session
+        // supplies the JWT; it is never displayed or included in the URL.
+        const sessionResult=await kickoraSupabase.auth.getSession();
         if(!reviewCurrent(token,epoch,serial,id))return;
-        if(error||!data||typeof data.size!=='number'||data.size<1||data.size>VIDEO_MAX||
-           (data.type&&data.type!=='video/mp4'))
-          throw error||new Error('Invalid video response');
+        const session=sessionResult.data?.session;
+        if(sessionResult.error||session?.user?.id!==state.adminId||
+           typeof session.access_token!=='string'||!session.access_token)
+          throw new Error('VIDEO_SESSION');
+        const response=await fetch(VIDEO_STORAGE_ENDPOINT+'/'+VIDEO_BUCKET+'/'+encodeURIComponent(row.video_url),{
+          method:'GET',headers:{apikey:VIDEO_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
+          cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+          signal:controller.signal
+        });
+        if(!reviewCurrent(token,epoch,serial,id))return;
+        if(!response.ok)throw new Error('VIDEO_HTTP_'+response.status);
+        const length=Number(response.headers.get('content-length'));
+        if(length>VIDEO_MAX)throw new Error('VIDEO_SIZE');
+        const original=await response.blob();
+        if(!reviewCurrent(token,epoch,serial,id))return;
+        if(!original||typeof original.size!=='number'||original.size<12||original.size>VIDEO_MAX)
+          throw new Error('VIDEO_SIZE');
+        const mime=(original.type||'').split(';')[0].trim().toLowerCase();
+        if(mime&&mime!=='video/mp4'&&mime!=='application/octet-stream')
+          throw new Error('VIDEO_TYPE');
+        // Check the ISO Base Media File Format marker before handing the
+        // bytes to the player. This is not a full content/safety scan.
+        const marker=new Uint8Array(await original.slice(4,8).arrayBuffer());
+        if(!reviewCurrent(token,epoch,serial,id))return;
+        if(marker.length!==4||marker[0]!==102||marker[1]!==116||marker[2]!==121||marker[3]!==112)
+          throw new Error('VIDEO_FORMAT');
+        const data=mime==='video/mp4'?original:new Blob([original],{type:'video/mp4'});
         if(!await ensureAdmin()||!reviewCurrent(token,epoch,serial,id))return;
         reviewUrl=URL.createObjectURL(data);
         const player=$('reviewVideo');
@@ -519,10 +545,19 @@
         $('reviewApproval').hidden=row.approved===true;
         reviewMessage(row.approved===true?'Approved private test video.':'Play the video to enable the review confirmation.','success');
         syncReviewApproval();
-      }catch{
+      }catch(error){
         if(reviewCurrent(token,epoch,serial,id)){
           releaseReviewMedia();$('reviewApproval').hidden=true;
-          reviewMessage('Unable to load the private video. Close and reopen the review.','error');
+          const code=String(error?.message||'');
+          // Display only a controlled diagnostic, never raw request details.
+          const diagnostic=/^VIDEO_HTTP_\d{3}$/.test(code)
+            ?'Storage returned HTTP '+code.slice(-3)+'.'
+            :code==='VIDEO_SESSION'?'Your session could not be verified.'
+            :code==='VIDEO_SIZE'?'The video response has an invalid size.'
+            :code==='VIDEO_TYPE'?'Storage returned an unexpected content type.'
+            :code==='VIDEO_FORMAT'?'The response is not a recognized MP4 file.'
+            :'The request could not be completed.';
+          reviewMessage('Unable to load the private video. '+diagnostic,'error');
         }
       }finally{
         if(reviewController===controller)reviewController=null;
